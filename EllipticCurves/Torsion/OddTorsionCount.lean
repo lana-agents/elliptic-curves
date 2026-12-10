@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 The Elliptic Curves formalisation contributors. All rights reserved.
+Copyright (c) 2026 LANA Project. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: The Elliptic Curves formalisation contributors
+Authors: LANA Project
 -/
 import EllipticCurves.Torsion.PrimaryTowerAlgClosed
 import EllipticCurves.Torsion.XSupport
@@ -88,6 +88,10 @@ and that is machine-checked rather than assumed.
 
 ## Main statements
 
+* `WeierstrassCurve.Affine.card_root_subtype` : `#{x // p(x) = 0} = #p.roots.toFinset` at a nonzero
+  `p`.  ⚠️ **About `Polynomial` and nothing else**, public because
+  `EllipticCurves.Torsion.TriplingSeparable` counts roots the same way; its own docstring says why
+  the namespace is this one.
 * `WeierstrassCurve.Affine.eval_Ψ₂Sq_ne_zero_of_eval_preΨ_eq_zero` : at odd `n`, a root of `preΨₙ`
   is not a root of `Ψ₂Sq`.
 * `WeierstrassCurve.Affine.nsmul_eq_zero_iff_eval_preΨ_eq_zero` : `n • (x, y) = 0 ↔ preΨₙ(x) = 0`.
@@ -99,11 +103,16 @@ and that is machine-checked rather than assumed.
   **`WeierstrassCurve.Affine.nonempty_torsionPow_addEquiv_of_separable`** : the `p`-primary tower
   with the gate substituted.
 * `WeierstrassCurve.Affine.separable_preΨ_three` and its `Ψ₃` form
-  `WeierstrassCurve.Affine.separable_Ψ₃` : the gate read *backwards* at `n = 3` against the merged
-  sharp count — this file's non-vacuity certificate.  ⚠️ A **round trip, not a new statement**:
-  `WeierstrassCurve.Affine.nodup_roots_Ψ₃` (`EllipticCurves.Torsion.ThreeTorsionStructure`) is
-  merged, and over `F̄` it *is* separability of `Ψ₃`, one `Polynomial.nodup_roots_iff_of_splits`
-  away.  See the theorem's own docstring.
+  `WeierstrassCurve.Affine.separable_Ψ₃_of_isAlgClosed` : the gate read *backwards* at `n = 3`
+  against the merged sharp count — this file's non-vacuity certificate.  ⚠️ A **round trip, not a
+  new statement**: `WeierstrassCurve.Affine.nodup_roots_Ψ₃`
+  (`EllipticCurves.Torsion.ThreeTorsionStructure`) is merged, and over `F̄` it *is* separability of
+  `Ψ₃`, one `Polynomial.nodup_roots_iff_of_splits` away.  See the theorem's own docstring.
+  ⚠️ **The second name carried the bare `separable_Ψ₃` until
+  `EllipticCurves.Torsion.ThreeDivisionField` proved the same conclusion with no `[IsAlgClosed F]`
+  and no `[DecidableEq F]` at all**, which is a
+  strictly stronger statement and takes the bare name; both live in `WeierstrassCurve.Affine`, so
+  the two could not coexist.  Nothing consumed the old name outside this file.
 
 ## References
 
@@ -126,19 +135,21 @@ theorem ΨSq_natCast_eq_sq_of_odd {n : ℕ} (hn : Odd n) : W.ΨSq (n : ℤ) = W.
 
 /-! ### A root of `preΨₙ` is not a root of `Ψ₂Sq`, at odd `n` -/
 
-/-- **With `(2 : F) ≠ 0`, at an odd index, a root of `preΨₙ` is not a root of `Ψ₂Sq`.**
+/-- **At an odd index, a root of `preΨₙ` is not a root of `Ψ₂Sq`.**  ⚠️ **In every
+characteristic**: the `(2 : F) ≠ 0` this took until `#2253` was spent entirely on getting a point
+above `x`, and `exists_equation'` does that over `F̄` with no hypothesis on `2` at all.
 
-A common root carries a point `(x, y)` of `W` (`exists_equation`) with `ψ₂(x, y) = 0` — a
+A common root carries a point `(x, y)` of `W` (`exists_equation'`) with `ψ₂(x, y) = 0` — a
 `2`-torsion point — and with `ψₙ(x, y)² = ΨSqₙ(x) = preΨₙ(x)² = 0`.  But `ψ` does not vanish at an
 odd index at a `2`-torsion point
 (`WeierstrassCurve.Affine.ψ_odd_evalEval_ne_zero_of_ψ_two_evalEval_eq_zero`).
 
 ⚠️ This is the step that makes every `y`-fibre over the support a genuine *pair*, and so the step
 that turns the counting inequality of `EllipticCurves.Torsion.XSupport` into an equality. -/
-theorem eval_Ψ₂Sq_ne_zero_of_eval_preΨ_eq_zero [IsAlgClosed F] [W.IsElliptic] (h2 : (2 : F) ≠ 0)
+theorem eval_Ψ₂Sq_ne_zero_of_eval_preΨ_eq_zero [IsAlgClosed F] [W.IsElliptic]
     {n : ℕ} (hn : Odd n) {x : F} (hx : (W.preΨ (n : ℤ)).eval x = 0) : W.Ψ₂Sq.eval x ≠ 0 := by
   intro hΨ₂
-  obtain ⟨y, hxy⟩ := exists_equation (W := W) h2 x
+  obtain ⟨y, hxy⟩ := exists_equation' (W := W) x
   have ht : (W.ψ 2).evalEval x y = 0 :=
     pow_eq_zero_iff (n := 2) (by norm_num) |>.mp (by rw [ψ_sq_evalEval hxy 2, ΨSq_two, hΨ₂])
   have hψn : (W.ψ (n : ℤ)).evalEval x y = 0 :=
@@ -156,7 +167,52 @@ theorem eval_Ψ₂Sq_ne_zero_of_eval_preΨ_eq_zero [IsAlgClosed F] [W.IsElliptic
 private lemma finite_root_subtype {p : F[X]} (hp : p ≠ 0) : Finite {x : F // p.eval x = 0} :=
   Set.Finite.to_subtype (finite_setOf_isRoot hp)
 
-private lemma card_root_subtype [DecidableEq F] {p : F[X]} (hp : p ≠ 0) :
+/-- **`#{x // p(x) = 0} = #p.roots.toFinset`** for a nonzero `p`, as a `Nat.card` of a subtype
+against a `Finset.card` of the root multiset's dedup.
+
+⚠️ **Nothing here is about elliptic curves**, and it is public only because a second consumer
+appeared outside this file: `EllipticCurves.Torsion.TriplingSeparable` counts the roots of the
+tripling polynomial the same way.  It was `private`, and a round that needed it restated it verbatim
+rather than exporting it; `#1255` is the precedent for exporting instead, recorded in
+`eval_Φ_three_ne_zero_of_root_ΨSq`'s own docstring
+(`EllipticCurves.Torsion.TriplingSurjective`).  ⚠️ **The namespace is `WeierstrassCurve.Affine` for
+want of a Mathlib
+mirror tree in this repository and for no better reason**; a statement about `Polynomial` alone
+belongs elsewhere and should move if one is ever added.
+
+⚠️ **This statement is also this tree's own negative control for `linter.unusedDecidableInType`,
+which is why it needs no `[DecidableEq F]` omitted where five later declarations in this file do**
+(`#2308`).  That linter keys on **the elaborated type**, exactly as its name and its own message —
+*does not use the following hypothesis in its type* — both say, and ⚠️ **a pretty-printed signature
+cannot settle that, because `#check` suppresses instance arguments**: under
+`set_option pp.explicit true` the `[DecidableEq F]` of `WeierstrassCurve.Affine.torsion` appears
+inside `Point.instAddCommGroup`, so it does reach the type of every `W.torsion n` statement, while
+the printed signature shows only a binder that nothing later mentions.  Measured in this tree, Lean
+`4.32.0`:
+
+* a `W.torsion n` statement is silent where a `Nat.card` subtype-of-`F` statement fires, on the
+  *same* `rfl` proof — so the statement and not the proof is the discriminator;
+* ⚠️ a subtype statement whose proof term does carry the instance **still fires**, so proof use is
+  not a second route to silence;
+* ⚠️⚠️ **but a statement concluding in a `Multiset.toFinset` cardinality is silent, because
+  `toFinset` binds `[DecidableEq F]` in its own type** — which is this one, and is why **five**
+  declarations below need `[DecidableEq F]` omitted: three on a bare `omit [DecidableEq F] in`
+  (`nonsingular_fibreY`, `separable_preΨ_three`, `separable_Ψ₃_of_isAlgClosed`) and ⚠️ **two inside
+  the combined `omit [DecidableEq F] [WeierstrassCurve.IsElliptic W] in`** (`equation_fibreY`,
+  `fibreY_injective`), where dropping that binder fires the same message with the same `(#4)`.  ⚠️
+  **This bullet read** *"are each needed and no fourth one is"* **and the sentence opening this
+  paragraph counted three the same way: both counted the bare omit SYNTAX and published it as the
+  set of DECLARATIONS**, which is the quantity this bullet exists to teach.  ⚠️⚠️ **And the two that
+  were missed are its sharpest rows**: `W.Equation x (W.fibreY x b)` and
+  `Function.Injective (W.fibreY x)` are neither `Polynomial` nor `W.torsion` statements but a third
+  shape, and `nonsingular_fibreY` above has the identical shape and the identical need;
+* whether the instance is bound on the declaration, as here, or inherited from a section `variable`
+  makes no difference to any of the above.
+
+⚠️ **So *about a polynomial rather than about `W.torsion n`* is a sufficient-in-practice proxy and
+not the criterion.  The criterion is whether the instance occurs in the elaborated type, and a
+`Finset`-valued conclusion satisfies it as surely as a `torsion` one.** -/
+theorem card_root_subtype [DecidableEq F] {p : F[X]} (hp : p ≠ 0) :
     Nat.card {x : F // p.eval x = 0} = p.roots.toFinset.card := by
   classical
   have h : {x : F // p.eval x = 0} ≃ {x : F // x ∈ p.roots.toFinset} :=
@@ -199,27 +255,27 @@ noncomputable def fibreY (x : F) : Bool → F
   | false => W.negY x (W.someY x)
 
 omit [DecidableEq F] [WeierstrassCurve.IsElliptic W] in
-lemma equation_fibreY (h2 : (2 : F) ≠ 0) (x : F) (b : Bool) : W.Equation x (W.fibreY x b) := by
-  obtain ⟨y, hy⟩ := exists_equation (W := W) h2 x
+lemma equation_fibreY (x : F) (b : Bool) : W.Equation x (W.fibreY x b) := by
+  obtain ⟨y, hy⟩ := exists_equation' (W := W) x
   cases b
   · exact (W.equation_neg x (W.someY x)).mpr (W.equation_someY hy)
   · exact W.equation_someY hy
 
 omit [DecidableEq F] in
-lemma nonsingular_fibreY (h2 : (2 : F) ≠ 0) (x : F) (b : Bool) :
+lemma nonsingular_fibreY (x : F) (b : Bool) :
     W.Nonsingular x (W.fibreY x b) :=
-  equation_iff_nonsingular.mp (W.equation_fibreY h2 x b)
+  equation_iff_nonsingular.mp (W.equation_fibreY x b)
 
 omit [DecidableEq F] [WeierstrassCurve.IsElliptic W] in
 /-- **The two points above a root of `preΨₙ` are distinct**, because the root is not a root of
 `Ψ₂Sq`: `someY x = negY x (someY x)` says exactly `ψ₂ = 2y + a₁x + a₃` vanishes there. -/
-lemma fibreY_injective (h2 : (2 : F) ≠ 0) {x : F} (hΨ : W.Ψ₂Sq.eval x ≠ 0) :
+lemma fibreY_injective {x : F} (hΨ : W.Ψ₂Sq.eval x ≠ 0) :
     Function.Injective (W.fibreY x) := by
   have hne : W.someY x ≠ W.negY x (W.someY x) := by
     intro h
     refine hΨ ?_
     have hxy : W.Equation x (W.someY x) := by
-      obtain ⟨y, hy⟩ := exists_equation (W := W) h2 x
+      obtain ⟨y, hy⟩ := exists_equation' (W := W) x
       exact W.equation_someY hy
     have ht : (W.ψ 2).evalEval x (W.someY x) = 0 := by
       rw [ψ_two_evalEval]
@@ -235,7 +291,25 @@ lemma fibreY_injective (h2 : (2 : F) ≠ 0) {x : F} (hΨ : W.Ψ₂Sq.eval x ≠ 
     exact absurd h hne
   · rfl
 
-/-! ### The bijection -/
+/-! ### The bijection
+
+⚠️ **This section's `[IsAlgClosed F]` is load-bearing, and `omit`-and-build cannot establish that —
+on `torsionOddEquiv` that test returns a FALSE GREEN** (`#2308`).  `omit [IsAlgClosed F] in` placed
+before the `noncomputable def` compiles with no error and no warning at all; the same line before
+`torsionOddOfRoot_bijective` fails, with Lean quoting the hygienic variable name in backticks, and
+that failure is the sound half of the pair.  ⚠️⚠️ **And on the `def` the line is a TOTAL no-op
+rather than a name removal with an anonymous re-add**: with it and without it the output of
+`#check @torsionOddEquiv` is byte-for-byte identical, and so is a binder-name walk over the
+declaration's `ConstantInfo.type`, down to the hygienic suffixes.  **There was never a name to
+remove** — the `variable` line of this section is three *anonymous* instance binders — and the
+asymmetry a reader sees, `DecidableEq F` printed with a name beside an unnamed `IsAlgClosed F`, is
+already there in the unmodified file: the pretty printer names a binder only when the rest of the
+type mentions it.  ⚠️ **So the test that decides a binder claim is `#check` on the elaborated
+signature (`#2266`), and where that cannot separate *kept* from *re-added* the binder walk can.**
+Two notes for whoever repeats it: an `omit` goes **before** the doc comment, because after it Lean
+reports an unexpected-token parse error that is easy to mistake for a result; and a blank line
+between the two trips `linter.style.emptyLine`.  Measured at `22db66e`, Lean `4.32.0`.
+-/
 
 variable (W) in
 /-- **The `n`-torsion point above a root of `preΨₙ` selected by a `Bool`**, with `none` sent to the
@@ -245,7 +319,7 @@ noncomputable def torsionOddOfRoot (h2 : (2 : F) ≠ 0) {n : ℕ} (hn : Odd n) :
     Option ({x : F // (W.preΨ (n : ℤ)).eval x = 0} × Bool) → W.torsion n
   | none => 0
   | some (x, b) =>
-      ⟨Point.some x.1 (W.fibreY x.1 b) (W.nonsingular_fibreY h2 x.1 b),
+      ⟨Point.some x.1 (W.fibreY x.1 b) (W.nonsingular_fibreY x.1 b),
         mem_torsion_iff.mpr ((nsmul_eq_zero_iff_eval_preΨ_eq_zero h2 hn _).mpr x.2)⟩
 
 lemma torsionOddOfRoot_bijective (h2 : (2 : F) ≠ 0) {n : ℕ} (hn : Odd n) :
@@ -259,7 +333,7 @@ lemma torsionOddOfRoot_bijective (h2 : (2 : F) ≠ 0) {n : ℕ} (hn : Odd n) :
       rw [torsionOddOfRoot, torsionOddOfRoot, Point.some.injEq] at hv
       obtain ⟨rfl, hy⟩ := hv
       have hb : b₁ = b₂ :=
-        fibreY_injective h2 (eval_Ψ₂Sq_ne_zero_of_eval_preΨ_eq_zero h2 hn hx₁) hy
+        fibreY_injective (eval_Ψ₂Sq_ne_zero_of_eval_preΨ_eq_zero hn hx₁) hy
       subst hb
       rfl
   · rintro ⟨(_ | ⟨x, y, hns⟩), hP⟩
@@ -275,7 +349,7 @@ lemma torsionOddOfRoot_bijective (h2 : (2 : F) ≠ 0) {n : ℕ} (hn : Odd n) :
       rw [torsionOddOfRoot]
       exact (by rintro y' h' rfl; rfl :
         ∀ (y' : F) (h' : W.Nonsingular x y'), W.fibreY x b = y' →
-          Point.some x (W.fibreY x b) (W.nonsingular_fibreY h2 x b) = Point.some x y' h')
+          Point.some x (W.fibreY x b) (W.nonsingular_fibreY x b) = Point.some x y' h')
         y hns hb
 
 /-- **`E[n]` is the point at infinity together with two points over each root of `preΨₙ`**, at an
@@ -416,9 +490,32 @@ proves it directly, and it is the evidence that the equivalence is oriented corr
 and in this file's import closure; over an algebraically closed field it *is* separability of `Ψ₃`,
 one `Polynomial.nodup_roots_iff_of_splits` away — the same lemma
 `card_torsion_eq_sq_iff_separable_preΨ` runs on.  And `card_torsion_three` is proved *from*
-`nodup_roots_Ψ₃`, through `card_roots_Ψ₃`.  So what this certifies is that the equivalence returns
-its own input, which is the whole of what a check at a settled index can certify — and it is *not*
-evidence that the general `Separable (W.preΨ n)` is any closer. -/
+`nodup_roots_Ψ₃`, through `card_roots_Ψ₃_of_splits`.  ⚠️ **The `_of_splits` form is named because
+that is the SITE the proof reaches, and its algebraically closed sibling is not.**
+`card_torsion_three` is a one-line corollary of `card_torsion_three_of_splits`, whose proof
+consumes `card_roots_Ψ₃_of_splits`; `card_roots_Ψ₃` is the algebraically closed corollary of that
+same lemma and is reached by nothing here.  ⚠️ **This clause stopped being TRUE and stopped being
+READ at two different commits, and the gap between them is the whole of this row.**  It read
+*"through `card_roots_Ψ₃`"* from `d5af642` (2026-09-02, `#1498`, PR #574) until its repair; it was
+exact only until `08096d3` (2026-09-20, `#2104`, PR #785) re-routed the proof through the
+`_of_splits` layer, and `08096d3` touches no line of this file.  ⚠️ **Only the name of the hop
+moved: `nodup_roots_Ψ₃` is still in the closure**, so the round trip below is unaffected (checked
+with a transitive-constant walk, not read off the source).  So what this certifies is that the
+equivalence returns its own input, which is the whole of what a check at a settled index can
+certify — and it is *not* evidence that the general `Separable (W.preΨ n)` is any closer.
+
+⚠️ **The rule this row pays, stated so the next `_of_*` generalisation does not have to rediscover
+it**: a docstring sentence naming a declaration as the SITE a proof reaches goes false with no edit
+to either file the moment that proof is re-routed through a sibling, and a `_of_*` generalisation is
+exactly such a re-routing.  ⚠️ It is mechanically checkable and the check is not a grep: the name
+must be in the **transitive closure** of the proof the sentence describes, and this row was decided
+that way — `card_roots_Ψ₃_of_splits` is in `card_torsion_three`'s closure and `card_roots_Ψ₃` is
+not.  ⚠️ **The SIZE of that closure is deliberately not published here**: it spans the whole
+Mathlib import closure, so it moves on a pin bump (`#1439`) in a file the bump does not touch —
+this front's own defect one register over (`#2005`).  The two membership verdicts carry the whole
+argument and go stale only when the proof they describe does.  The seed for the rest of the
+population, its three flags and its counts are on `#2116`; they are not published here because this
+file is not where a tree-wide census belongs. -/
 theorem separable_preΨ_three (h2 : (2 : F) ≠ 0) (h3 : (3 : F) ≠ 0) :
     (W.preΨ (3 : ℤ)).Separable := by
   classical
@@ -426,8 +523,17 @@ theorem separable_preΨ_three (h2 : (2 : F) ≠ 0) (h3 : (3 : F) ≠ 0) :
     (by rw [card_torsion_three h2 h3]; norm_num)
 
 omit [DecidableEq F] in
-/-- **`Ψ₃` is separable**, the same statement under Mathlib's other name for `preΨ 3`. -/
-theorem separable_Ψ₃ (h2 : (2 : F) ≠ 0) (h3 : (3 : F) ≠ 0) : W.Ψ₃.Separable := by
+/-- **`Ψ₃` is separable** over an algebraically closed field, the same statement as
+`separable_preΨ_three` under Mathlib's other name for `preΨ 3`.
+
+⚠️ **The conclusion needs neither the closure nor the `DecidableEq`, and the general form is
+`WeierstrassCurve.Affine.separable_Ψ₃` in `EllipticCurves.Torsion.ThreeDivisionField`** — proved
+there from `nodup_roots_Ψ₃` at a splitting field rather than from the count, so it is not a round
+trip and does not pass through `card_torsion_eq_sq_iff_separable_preΨ` at all.  This one keeps its
+`[IsAlgClosed F]` on purpose: what it certifies is that the equivalence above returns its own
+input, and reading it backwards is the whole point of the section. -/
+theorem separable_Ψ₃_of_isAlgClosed (h2 : (2 : F) ≠ 0) (h3 : (3 : F) ≠ 0) :
+    W.Ψ₃.Separable := by
   have h : W.preΨ (3 : ℤ) = W.Ψ₃ := by simp [WeierstrassCurve.preΨ]
   exact h ▸ separable_preΨ_three h2 h3
 

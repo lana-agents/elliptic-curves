@@ -1,11 +1,13 @@
 /-
-Copyright (c) 2026 The Elliptic Curves formalisation contributors. All rights reserved.
+Copyright (c) 2026 LANA Project. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: The Elliptic Curves formalisation contributors
+Authors: LANA Project
 -/
 import EllipticCurves.Torsion.ThreeTorsion
 import EllipticCurves.Torsion.TwoTorsion
+import Mathlib.Algebra.Field.ZMod
 import Mathlib.Algebra.Polynomial.FieldDivision
+import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 /-!
 # The structure of the `3`-torsion subgroup `E[3]`
@@ -13,12 +15,25 @@ import Mathlib.Algebra.Polynomial.FieldDivision
 `EllipticCurves.Torsion.ThreeTorsion` describes `E[3]` as the points lying above the roots of the
 `3`-division polynomial `Ψ₃` and deduces `Finite (W.torsion 3)` and `#E[3] ≤ 9` over an arbitrary
 field of characteristic `≠ 3`.  This file sharpens that bound to an equality and identifies the
-group: for an elliptic curve `W : Affine F` over an **algebraically closed** field `F` of
-characteristic `≠ 2` and `≠ 3`,
+group: for an elliptic curve `W : Affine F` over a field `F` of characteristic `≠ 2` and `≠ 3`
+**over which `Ψ₃` splits and `Ψ₂Sq` takes a square value at each root of `Ψ₃`**,
 
 ```
 Nat.card (W.torsion 3) = 9        and        W.torsion 3 ≃+ ZMod 3 × ZMod 3.
 ```
+
+⚠️ **Those two conditions are exactly what the algebraic closure was being used for, and an
+algebraically closed field is the special case in which both are free.**  The `_of_splits` forms
+below carry them and the closed forms are their corollaries, which is the shape
+`EllipticCurves.Torsion.TwoTorsion` already has at `n = 2`.
+
+⚠️ **The two conditions are not one condition, and that is the difference from `n = 2`.**  At
+`n = 2` a torsion point *is* its `x`-coordinate, so `card_torsion_two_of_splits` needs the
+`2`-division cubic to split and nothing more.  At `n = 3` the description of `E[3]`
+(`torsionThreeEquiv`) is a **sigma** over the roots of `Ψ₃` rather than an `Option` of them:
+splitting `Ψ₃` fixes the base and says nothing about the fibres, each of which is a quadratic in
+`y` of discriminant `Ψ₂Sq.eval x`.  So the second condition is about a **different polynomial** and
+no amount of splitting `Ψ₃` supplies it.
 
 This is the `n = 3` instance of the structure theorem `E[n] ≅ (ℤ/nℤ)²`
 (Silverman, *AEC*, III.6, Corollary 6.4), the analogue for `n = 3` of the `n = 2` computation in
@@ -36,13 +51,19 @@ writing `d = 2y + a₁x + a₃` and `n = 3x² + 2a₂x + a₄ - a₁y` for the v
 the doubling defect `Ψ₃_eval_eq_neg` says `n² + a₁nd - (a₂ + 3x)d² = -Ψ₃(x)`, so at a root of `Ψ₃`
 with `d = 0` one gets `n = 0` too, and both partial derivatives of the Weierstrass polynomial would
 vanish (`Y_ne_negY_of_Ψ₃_eval_eq_zero`).  Hence `Ψ₂Sq.eval x = d² ≠ 0`, the Weierstrass equation is
-a *separable* quadratic in `y`, and over an algebraically closed field of characteristic `≠ 2` it
-has exactly two roots (`card_setOf_equation_eq_two`).
+a *separable* quadratic in `y`, and it has exactly two roots as soon as that discriminant is a
+**square** (`card_setOf_equation_eq_two_of_isSquare`) — free over an algebraically closed field
+(`card_setOf_equation_eq_two`), and the second of this file's two conditions otherwise.  ⚠️ This is
+the *only* place either statement below uses a square root, and it is the half with no `n = 2`
+counterpart.
 
 **2. `Ψ₃` is separable.**  Its formal derivative is `3Ψ₂Sq` (`derivative_Ψ₃`), so a repeated root
-of `Ψ₃` would be a common root of `Ψ₃` and `Ψ₂Sq` — excluded by the previous paragraph.  As `Ψ₃` has
-degree `4` away from characteristic `3`, over an algebraically closed field it has exactly four
-distinct roots (`card_roots_Ψ₃`).  No quartic discriminant is needed.
+of `Ψ₃` would be a common root of `Ψ₃` and `Ψ₂Sq` — excluded by the previous paragraph, ⚠️ and
+excluded there with **no algebraic closure at all** (`Ψ₂Sq_eval_ne_zero_of_root_Ψ₃`), since the
+point above `x` that the argument consumes is `twoTorsionY` itself.  As `Ψ₃` has degree `4` away
+from characteristic `3`, it has exactly four distinct roots as soon as it **splits**
+(`card_roots_Ψ₃_of_splits`), hence over an algebraically closed field (`card_roots_Ψ₃`).  No
+quartic discriminant is needed.
 
 Combining, `E[3]` is the point at infinity together with two points above each of four roots, so
 `#E[3] = 1 + 2 · 4 = 9`, and the group structure follows from the classification core
@@ -65,10 +86,102 @@ uses instead that an element killed by both `2` and `3` is killed by `1`.
 * `WeierstrassCurve.Affine.exists_equation_of_isSquare`: a point of `W` lies above `x` as soon as
   `Ψ₂Sq.eval x` is a square, over any field of characteristic `≠ 2`;
   `WeierstrassCurve.Affine.exists_equation` is the algebraically closed case.
-* `WeierstrassCurve.Affine.card_roots_Ψ₃`: `Ψ₃` has exactly four roots over an algebraically closed
-  field of characteristic `≠ 2, 3`.
-* `WeierstrassCurve.Affine.card_torsion_three`: `#E[3] = 9`.
-* `WeierstrassCurve.Affine.nonempty_torsionThree_addEquiv`: `E[3] ≃+ ZMod 3 × ZMod 3`.
+* `WeierstrassCurve.Affine.exists_equation'`: ⚠️ **the same conclusion as `exists_equation` over an
+  algebraically closed field of *any* characteristic**, characteristic `2` included.  The
+  discriminant route above completes the square and so cannot see that case at all; this one reads
+  the Weierstrass polynomial as a monic quadratic in `Y` and takes a root of it.
+* `WeierstrassCurve.Affine.card_setOf_equation_eq_two_of_isSquare`: exactly two points lie above a
+  value of `x` at which `Ψ₂Sq` is a nonzero square, over any field of characteristic `≠ 2`;
+  `WeierstrassCurve.Affine.card_setOf_equation_eq_two` is the algebraically closed case.
+* `WeierstrassCurve.Affine.Ψ₂Sq_eval_ne_zero_of_root_Ψ₃`: a root of `Ψ₃` is not a root of `Ψ₂Sq`.
+* `WeierstrassCurve.Affine.card_roots_Ψ₃_of_splits`: `Ψ₃` has exactly four roots over any field of
+  characteristic `≠ 2, 3` over which it splits; `WeierstrassCurve.Affine.card_roots_Ψ₃` is the
+  algebraically closed case.
+* `WeierstrassCurve.Affine.card_torsion_three_of_splits`: `#E[3] = 9` under the two conditions;
+  `WeierstrassCurve.Affine.card_torsion_three` is the algebraically closed case.
+* `WeierstrassCurve.Affine.nonempty_torsionThree_addEquiv_of_splits`: `E[3] ≃+ ZMod 3 × ZMod 3`
+  under the same two; `WeierstrassCurve.Affine.nonempty_torsionThree_addEquiv` is the algebraically
+  closed case.
+
+**The hypotheses the bullets omit.**  ⚠️ `Y_ne_negY_of_Ψ₃_eval_eq_zero` takes **neither**
+`[W.IsElliptic]` nor a characteristic condition: what it takes is the point-level hypothesis
+`(h : W.Nonsingular x y)`, and the nonsingularity of a point *above* `x` is what stands in there for
+the discriminant.  `derivative_Ψ₃` takes nothing at all.  ⚠️ **And `exists_equation'` is a third
+exception, which is the whole of `#2251`**: it takes `[IsAlgClosed F]` and nothing else, so of the
+**nine** bullets above **three** are free of a characteristic condition and not two.  Every other
+bullet takes `(2 : F) ≠ 0`; `Ψ₂Sq_eval_ne_zero_of_root_Ψ₃`, `card_roots_Ψ₃_of_splits`,
+`card_roots_Ψ₃` and the four statements about `W.torsion 3` take `[W.IsElliptic]` as well — the last
+four from `section Count`'s `variable` line rather than from their own signatures; from
+`card_roots_Ψ₃_of_splits` on there is additionally `(3 : F) ≠ 0`, and the four statements about
+`W.torsion 3` take `[DecidableEq F]`.  The two conditions written out are `hsplits : W.Ψ₃.Splits`
+and `hsq : ∀ x, W.Ψ₃.eval x = 0 → IsSquare (W.Ψ₂Sq.eval x)`.
+
+## What is *not* here
+
+* ⚠️ **The `3`-division field.**  Nothing below constructs a field satisfying the two conditions,
+  and — unlike at `n = 2` — no single polynomial's splitting field does: the second condition is
+  about `Ψ₂Sq` at the roots of `Ψ₃`, so the field is `Ψ₃`'s splitting field followed by a tower of
+  quadratics.  That is a strictly larger job than `EllipticCurves.Torsion.TwoTorsionSplittingField`
+  was, and this file states no `IsGalois`, no `IsSplittingField` and no normal closure.  What is
+  delivered here is the layer such a construction would consume, exactly as
+  `card_torsion_two_of_splits` is the layer `TwoTorsionSplittingField` consumes.  ⚠️ **Partial
+  rather than false, so the words stay and this pointer is added**: of the four clauses above,
+  **three** carry a scope to this file in their own words — *"Nothing below"*, *"this file"* and
+  *"delivered here"* — and the fourth, *"no single polynomial's splitting field does"*, is about
+  the mathematics and not about the tree.  **All four are still true**, and the one a later landing
+  could most cheaply have falsified is checkable in one pass: every occurrence of the three names in
+  this file is inside this docstring, so **0** of the declarations from `Ψ₂Sq_eval` onward mentions
+  any of them.  ⚠️ **The split is recorded here rather than left in a review** (`#2087`): a count
+  of the scope-carrying clauses that reads **two** has dropped *"delivered here"*, which scopes to
+  this file exactly as *"Nothing below"* does.  But the heading they sit under is read tree-wide
+  (`#1982`), and the construction is
+  no longer absent from the tree.  It is `EllipticCurves.Torsion.ThreeDivisionField`, which builds
+  exactly the two-step tower described above — `threeDivisionField`, `Ψ₃`'s splitting field
+  followed by the quadratic tower — and discharges both conditions at it, as
+  `card_torsion_three_threeDivisionField` and `nonempty_torsionThree_addEquiv_threeDivisionField`,
+  with `isSeparable_threeDivisionField` beside them and `isGalois_threeDivisionGaloisField` one
+  construction further on — ⚠️ `isGalois_tower_top` is `IsGalois L₁ L₂` and says nothing about
+  `L₂ / F`, which is the whole reason `threeDivisionGaloisField` exists.  ⚠️ **The three
+  negatives are answered at two different commits and not at one, and in
+  `ThreeDivisionField.lean` rather than here or tree-wide**: that file carried `IsGalois` and
+  `IsSplittingField` from `44272f7` (`#2172`), which created it with **0** occurrences of
+  `normalClosure` in it, and `normalClosure` only from `231becd` (`#2189`), as
+  `threeDivisionGaloisField`.  ⚠️ **Tree-wide all three predate `44272f7`** — at its parent
+  `EllipticCurves/*.lean` reads `IsGalois` **202** in 32 files, `IsSplittingField` **20** in 5 and
+  `normalClosure` **13** in 1 — so those two shas date the file and not the tree.  ⚠️ **And
+  *"the layer such a construction would consume"* is what this file turned out to be, checkably
+  rather than rhetorically**: that file imports this one directly, and its proofs cite
+  `card_torsion_three_of_splits`, `nonempty_torsionThree_addEquiv_of_splits`,
+  `card_roots_Ψ₃_of_splits` and `Ψ₂Sq_eval_ne_zero_of_root_Ψ₃`.  `### Reach clauses`'
+  *"false or merely partial"* test therefore returns **partial**, so `### Retired claims` does not
+  bind and nothing here is quoted as retired.
+* ⚠️ **A certificate over a field that is not algebraically closed**, and the reason is worth
+  recording rather than leaving as an omission: the two conditions together say `E[3] ⊆ E(F)`, and
+  the Weil pairing `e₃` is surjective and Galois-equivariant, so they **force `μ₃ ⊆ F`**.  Over `ℚ`
+  they are therefore jointly unsatisfiable for every elliptic curve, and no rational fixture can
+  certify the statements below the way `y2EqX3Add5X2Add4X` certifies their `n = 2` analogues.  ⚠️
+  That argument is classical and is **not** formalised here; no statement below depends on it.  A
+  certificate wants a base containing a primitive cube root of unity — `y² = x³ + 2` over `ZMod 7`
+  satisfies both conditions, with `Ψ₃` splitting at `{0, 3, 5, 6}` and `Ψ₂Sq` taking the values
+  `{1, 4, 4, 4}` there.  ⚠️ That base is not available in this module's import closure
+  (`Field (ZMod 7)` is not synthesisable from it), and pulling a finite-field import into a
+  widely-imported module is the trade `EllipticCurves.Fixtures` rules against in terms, so the
+  certificate belongs in its own module.  ⚠️ **It is now shipped in
+  `EllipticCurves.Torsion.ThreeTorsionSplitCertificate`** (`#2105`), which imports this file and
+  `Mathlib.FieldTheory.Finite.Basic` and instantiates both statements below at that curve with no
+  hypothesis at all.  The clause read *"so the certificate belongs in its own module and is filed
+  rather than shipped here"* from `08096d3` (2026-09-20, `#2104`, PR #785) until this commit; the
+  *filed* half is what this commit falsifies and the *own module* half is confirmed by it, so this
+  retires a conjunct and not the bullet.  ⚠️ **The sentence above it carried a numeral, and this
+  commit is what extends the population that numeral counts.**  It read *"into a module eight
+  files import directly"* until here, and the new direct importer is this certificate itself — the
+  one module that *does* pay the finite-field import.  So the numeral is dropped rather than
+  bumped: a count of this module's direct importers is falsified by whatever next imports it, and
+  what carries the argument is that the other direct importers need no finite field and would all
+  pay for one.  That is why the certificate and its import are still not here.
+* **`n = 2`.**  `EllipticCurves.Torsion.TwoTorsion` and
+  `EllipticCurves.Torsion.TwoTorsionSplittingField` are untouched, and nothing below is stated at a
+  general `n`.
 
 ## References
 
@@ -140,12 +253,25 @@ lemma equation_iff_sq (h2 : (2 : F) ≠ 0) (x y : F) :
   simp only [b₂, b₄, b₆] at h
   linear_combination h
 
-/-- **Exactly two points of `W` lie above a value of `x` which is not a root of `Ψ₂Sq`**, over an
-algebraically closed field of characteristic `≠ 2`: the two square roots of `Ψ₂Sq.eval x` give the
-two solutions `y` of the (quadratic) Weierstrass equation. -/
-lemma card_setOf_equation_eq_two [IsAlgClosed F] (h2 : (2 : F) ≠ 0) {x : F}
-    (hx : W.Ψ₂Sq.eval x ≠ 0) : Nat.card {y : F // W.Equation x y} = 2 := by
-  obtain ⟨s, hs⟩ := IsAlgClosed.exists_pow_nat_eq (W.Ψ₂Sq.eval x) (n := 2) two_pos
+/-- **Exactly two points of `W` lie above a value of `x` at which `Ψ₂Sq` is a nonzero square**,
+over any field of characteristic `≠ 2`: the two square roots of `Ψ₂Sq.eval x` give the two
+solutions `y` of the (quadratic) Weierstrass equation, and they are distinct because the square is
+nonzero.
+
+⚠️ **The two hypotheses are independent and both are needed**: `hsq` produces the roots and `hx`
+keeps them apart.  Over an algebraically closed field `hsq` is free — that is
+`card_setOf_equation_eq_two` below — and over a field that is not closed it is the *second* of the
+two conditions an `#E[3] = 9` count has to carry, which is why `card_torsion_three_of_splits` takes
+more than a splitting hypothesis.
+
+⚠️ The hypothesis is `IsSquare`, not `∃ s, s ^ 2 = _`, matching `exists_equation_of_isSquare`
+below: the two lemmas are the count and the existence half of the same quadratic, and a caller
+should not have to hold the same fact in two shapes. -/
+lemma card_setOf_equation_eq_two_of_isSquare (h2 : (2 : F) ≠ 0) {x : F}
+    (hx : W.Ψ₂Sq.eval x ≠ 0) (hsq : IsSquare (W.Ψ₂Sq.eval x)) :
+    Nat.card {y : F // W.Equation x y} = 2 := by
+  obtain ⟨s, hs'⟩ := hsq
+  have hs : s ^ 2 = W.Ψ₂Sq.eval x := by rw [hs']; ring
   have hs0 : s ≠ 0 := fun h => hx (by rw [← hs, h]; ring)
   have hmem : ∀ y : F, W.Equation x y ↔
       y = (s - W.a₁ * x - W.a₃) / 2 ∨ y = (-s - W.a₁ * x - W.a₃) / 2 := by
@@ -174,6 +300,22 @@ lemma card_setOf_equation_eq_two [IsAlgClosed F] (h2 : (2 : F) ≠ 0) {x : F}
     Nat.card_coe_set_eq _
   rw [hcard, hset, Set.ncard_pair hne]
 
+/-- Over an algebraically closed field every value of `Ψ₂Sq` is a square.  This is the one thing
+the closed forms below use their closure for, named once rather than obtained three times. -/
+private lemma isSquare_eval_Ψ₂Sq [IsAlgClosed F] (x : F) : IsSquare (W.Ψ₂Sq.eval x) := by
+  obtain ⟨s, hs⟩ := IsAlgClosed.exists_pow_nat_eq (W.Ψ₂Sq.eval x) (n := 2) two_pos
+  exact ⟨s, by rw [← hs]; ring⟩
+
+/-- **Exactly two points of `W` lie above a value of `x` which is not a root of `Ψ₂Sq`**, over an
+algebraically closed field of characteristic `≠ 2`: the two square roots of `Ψ₂Sq.eval x` give the
+two solutions `y` of the (quadratic) Weierstrass equation.
+
+The squareness hypothesis of `card_setOf_equation_eq_two_of_isSquare`, discharged by
+`IsAlgClosed.exists_pow_nat_eq`. -/
+lemma card_setOf_equation_eq_two [IsAlgClosed F] (h2 : (2 : F) ≠ 0) {x : F}
+    (hx : W.Ψ₂Sq.eval x ≠ 0) : Nat.card {y : F // W.Equation x y} = 2 :=
+  card_setOf_equation_eq_two_of_isSquare h2 hx (isSquare_eval_Ψ₂Sq x)
+
 /-- **A point above `x` exists as soon as `Ψ₂Sq.eval x` is a square**, over any field of
 characteristic `≠ 2`.
 
@@ -186,9 +328,14 @@ point `y = (s - a₁x - a₃)/2` by the quadratic formula.  ⚠️ This is the *
 which is what `equation_iff_sq` wants after a single rewrite and what a caller over a field such as
 `ℚ` discharges by exhibiting the root; the `^ 2` form would cost a `sq` rewrite at every call site.
 
-⚠️ `card_setOf_equation_eq_two` above has the same closure use and is deliberately **not**
-generalised alongside this: it is a count rather than an existence, so its finite-level form would
-need the square to be nonzero as well, and no consumer in this tree wants that statement. -/
+⚠️ **RETIRED.**  This docstring used to close *"`card_setOf_equation_eq_two` above has the same
+closure use and is deliberately **not** generalised alongside this: it is a count rather than an
+existence, so its finite-level form would need the square to be nonzero as well, and no consumer in
+this tree wants that statement."*  That generalisation is `card_setOf_equation_eq_two_of_isSquare`
+above; the extra condition the clause names is exactly its `hx`, and at a root of `Ψ₃` it is free
+by `Ψ₂Sq_eval_ne_zero_of_root_Ψ₃` below.  The consumer that appeared is
+`card_torsion_three_of_splits`: `#962`'s `n = 3` ledger asks for `#E[3] = 9` over a field that is
+not algebraically closed, and `#2029` step 4 asks the same question one prime down. -/
 lemma exists_equation_of_isSquare (h2 : (2 : F) ≠ 0) {x : F}
     (hsq : IsSquare (W.Ψ₂Sq.eval x)) : ∃ y : F, W.Equation x y := by
   obtain ⟨s, hs⟩ := hsq
@@ -202,17 +349,91 @@ lemma exists_equation_of_isSquare (h2 : (2 : F) ≠ 0) {x : F}
 `Ψ₂Sq.eval x` always has a square root.
 
 The squareness hypothesis of `exists_equation_of_isSquare`, discharged by
-`IsAlgClosed.exists_pow_nat_eq`. -/
+`IsAlgClosed.exists_pow_nat_eq`.
+
+⚠️ **The clause above describes this PROOF and not this STATEMENT, and `exists_equation'` below is
+the same conclusion with no `(2 : F) ≠ 0` at all.**  Nothing in the statement mentions `2`; the
+hypothesis is spent entirely on completing the square.
+
+⚠️ **The hypothesis is kept here rather than deleted, and that is a measurement and not a
+preference.**  The load-bearing sentence is that **five** call sites would be left holding an
+unreferenced binder, and it survives any later edit to the tree; the census behind it is dated
+because a count is not.  ⚠️ **At `e4345ae`**, the exact name `exists_equation` has **13** code
+occurrences (block comments stripped, boundary look-around
+`(?<![A-Za-z0-9_'])exists_equation(?![A-Za-z0-9_'])`) in **10** of the **440** tracked `.lean`
+files — this declaration and **12** call sites.  Of those twelve, **five** spend their own
+`(2 : F) ≠ 0` on nothing but this call — `exists_addX_self_eq`,
+`exists_nsmul_some_of_hasXCoordFormula`, `eval_Ψ₂Sq_ne_zero_of_eval_preΨ_eq_zero`,
+`equation_fibreY` and `fibreY_injective` — so deleting the binder here strands five unreferenced
+ones for the `unusedArguments` linter and starts a cascade through *their* consumers.  ⚠️ **That
+cascade is PAID as of `#2253`**, which rewires those five onto `exists_equation'` and removes the
+`(2 : F) ≠ 0` binder from **28** declarations in **12** files, `unusedArguments` clean; so the
+figures in this paragraph are a record of why `#2251` was additive and not a description of the
+tree.  `exists_equation` itself keeps its binder and still has consumers — the ones whose `h2` pays
+for something else too.  ⚠️ **A
+sixth site passes `(by norm_num)` rather than an `h2`** (`EllipticCurves.Torsion.OmegaCrux`, where
+`h2` at the neighbouring lines is an unrelated local).  `#2251` is therefore additive: it adds one
+declaration and changes no other declaration's hypothesis list. -/
 lemma exists_equation [IsAlgClosed F] (h2 : (2 : F) ≠ 0) (x : F) : ∃ y : F, W.Equation x y :=
   exists_equation_of_isSquare h2
     (by obtain ⟨s, hs⟩ := IsAlgClosed.exists_pow_nat_eq (W.Ψ₂Sq.eval x) (n := 2) two_pos
         exact ⟨s, by rw [← hs]; ring⟩)
 
-/-- A root of `Ψ₃` is never a root of `Ψ₂Sq`, stated without reference to a point above it. -/
-lemma Ψ₂Sq_eval_ne_zero_of_root_Ψ₃ [IsAlgClosed F] [W.IsElliptic] (h2 : (2 : F) ≠ 0) {x : F}
-    (hx : W.Ψ₃.eval x = 0) : W.Ψ₂Sq.eval x ≠ 0 := by
-  obtain ⟨y, hy⟩ := exists_equation h2 x
-  exact Ψ₂Sq_eval_ne_zero_of_Ψ₃_eval_eq_zero (equation_iff_nonsingular.mp hy) hx
+/-- **Over an algebraically closed field every value of `x` is the `x`-coordinate of a point of `W`,
+in EVERY characteristic** — characteristic `2` included.
+
+⚠️ **This is `exists_equation` above with its `(2 : F) ≠ 0` deleted, and that hypothesis was an
+artefact of the ROUTE and not of the mathematics**: the statement contains no `2`.  The route above
+completes the square, and it spends `h2` twice on the same halving — `exists_equation_of_isSquare`
+*names* its witness `(s - a₁x - a₃)/2`, and `equation_iff_sq` restates `W.Equation x y` as
+`(2y + a₁x + a₃)² = Ψ₂Sq.eval x`.  ⚠️ **That restatement is vacuous when `2 = 0`**: the left-hand
+side becomes `(a₁x + a₃)²` and carries no `y` at all.  So the discriminant argument does not merely
+prove the characteristic-`2` case less cleanly — it cannot express it.
+
+⚠️ **Completing the square is not needed, and nothing new has to be defined.**
+`WeierstrassCurve.Affine.polynomial` is `Y² + C (C a₁ * X + C a₃) * Y - C (X³ + …)`, **monic of
+degree `2` in `Y`**.  Specialising `X := x` leaves a degree-`2` element of `F[Y]`, which has a root
+over an algebraically closed field by `IsAlgClosed.exists_root` whatever the characteristic, and
+`equation_iff'` turns that root into `W.Equation x y`.  No `Ψ₂Sq`, no discriminant, no square root,
+and no import beyond what the `≠ 2` form already needed.
+
+⚠️ **`exists_equation_of_isSquare` keeps its `(2 : F) ≠ 0` and is deliberately not generalised
+alongside this** — checked, not assumed.  It is a *different* statement: a squareness hypothesis
+over an **arbitrary** field with no closure, and its `y` is **named** as `(s - a₁x - a₃)/2`.  Its
+`2` is in the witness it constructs, not in the route to an unnamed one, so it is not an artefact
+there.  Adjacent lines, opposite verdict.
+
+⚠️ **This says only that SOME point lies above `x`.**  It says nothing about how many — that is
+`card_setOf_equation_eq_two`, a genuine characteristic-`≠ 2` count, since in characteristic `2` the
+fibre can be a single point.  It says nothing about `Ψ₂Sq`, and nothing about any other
+`(2 : F) ≠ 0` in this tree.
+
+⚠️ `[IsAlgClosed F]` stays and cannot be weakened to a splitting condition on one polynomial: over
+`ℚ` the curve `y² = x³ - 2` has no point above `x = 0`. -/
+lemma exists_equation' [IsAlgClosed F] (x : F) : ∃ y : F, W.Equation x y := by
+  set p : F[X] := X ^ 2 + C (W.a₁ * x + W.a₃) * X -
+    C (x ^ 3 + W.a₂ * x ^ 2 + W.a₄ * x + W.a₆) with hp
+  have hdeg : p.degree ≠ 0 := by
+    have hp2 : p.degree = 2 := by rw [hp]; compute_degree!
+    rw [hp2]; decide
+  obtain ⟨y, hy⟩ := IsAlgClosed.exists_root p hdeg
+  refine ⟨y, ?_⟩
+  rw [equation_iff']
+  rw [hp, IsRoot, eval_sub, eval_add, eval_mul, eval_pow, eval_X, eval_C, eval_C] at hy
+  linear_combination hy
+
+/-- A root of `Ψ₃` is never a root of `Ψ₂Sq`, stated without reference to a point above it.
+
+⚠️ **This needs no algebraic closure, and it used to take one.**  The point above `x` that the
+argument consumes does not have to come from `exists_equation`: under the hypothesis being
+contradicted, `Ψ₂Sq.eval x = 0`, the `2`-torsion `y`-coordinate `twoTorsionY` is already on the
+curve (`equation_twoTorsionY`), over any field of characteristic `≠ 2`.  The closure-free argument
+was in this file all along, inline in `nodup_roots_Ψ₃` below, which now calls this lemma rather
+than repeating it. -/
+lemma Ψ₂Sq_eval_ne_zero_of_root_Ψ₃ [W.IsElliptic] (h2 : (2 : F) ≠ 0) {x : F}
+    (hx : W.Ψ₃.eval x = 0) : W.Ψ₂Sq.eval x ≠ 0 := fun hΨ₂ =>
+  Ψ₂Sq_eval_ne_zero_of_Ψ₃_eval_eq_zero
+    (equation_iff_nonsingular.mp (equation_twoTorsionY h2 hΨ₂)) hx hΨ₂
 
 /-! ## Separability of the `3`-division polynomial -/
 
@@ -246,18 +467,30 @@ lemma nodup_roots_Ψ₃ [W.IsElliptic] (h2 : (2 : F) ≠ 0) (h3 : (3 : F) ≠ 0)
   have hder : (derivative W.Ψ₃).IsRoot r := by
     simpa using isRoot_iterate_derivative_of_lt_rootMultiplicity (n := 1) hcount
   rw [derivative_Ψ₃, IsRoot, eval_mul, eval_ofNat, mul_eq_zero] at hder
-  have hΨ₂ : W.Ψ₂Sq.eval r = 0 := hder.resolve_left h3
-  have hy : W.Equation r (W.twoTorsionY r) := equation_twoTorsionY h2 hΨ₂
-  exact Ψ₂Sq_eval_ne_zero_of_Ψ₃_eval_eq_zero (equation_iff_nonsingular.mp hy) hroot hΨ₂
+  exact Ψ₂Sq_eval_ne_zero_of_root_Ψ₃ h2 hroot (hder.resolve_left h3)
 
-/-- **The `3`-division quartic has exactly four roots** over an algebraically closed field of
-characteristic `≠ 2, 3`. -/
-lemma card_roots_Ψ₃ [W.IsElliptic] [IsAlgClosed F] (h2 : (2 : F) ≠ 0) (h3 : (3 : F) ≠ 0) :
-    Nat.card {x : F // W.Ψ₃.eval x = 0} = 4 := by
+/-- **The `3`-division quartic has exactly four roots** over any field of characteristic `≠ 2, 3`
+over which it *splits*: it has degree `4` there, and `nodup_roots_Ψ₃` rules out a repeated one.
+
+⚠️ The splitting hypothesis is the **only** thing the algebraically closed form `card_roots_Ψ₃`
+below ever used its closure for: `nodup_roots_Ψ₃` and `natDegree_Ψ₃` both need nothing beyond
+`[W.IsElliptic]`, `h2` and `h3`.  This is the `n = 3` analogue of
+`EllipticCurves.Torsion.TwoTorsion`'s `card_roots_Ψ₂Sq_of_splits`, and — unlike the `n = 2` case —
+it is **not** enough on its own for a count of `E[3]`: see `card_torsion_three_of_splits`. -/
+lemma card_roots_Ψ₃_of_splits [W.IsElliptic] (h2 : (2 : F) ≠ 0) (h3 : (3 : F) ≠ 0)
+    (hsplits : W.Ψ₃.Splits) : Nat.card {x : F // W.Ψ₃.eval x = 0} = 4 := by
   classical
   rw [Nat.card_congr (W.rootsEquivΨ₃ h3), Nat.card_eq_fintype_card, Fintype.card_coe,
     Multiset.toFinset_card_of_nodup (nodup_roots_Ψ₃ h2 h3),
-    ← (IsAlgClosed.splits W.Ψ₃).natDegree_eq_card_roots, W.natDegree_Ψ₃ h3]
+    ← hsplits.natDegree_eq_card_roots, W.natDegree_Ψ₃ h3]
+
+/-- **The `3`-division quartic has exactly four roots** over an algebraically closed field of
+characteristic `≠ 2, 3`.
+
+The splitting hypothesis of `card_roots_Ψ₃_of_splits`, discharged by `IsAlgClosed.splits`. -/
+lemma card_roots_Ψ₃ [W.IsElliptic] [IsAlgClosed F] (h2 : (2 : F) ≠ 0) (h3 : (3 : F) ≠ 0) :
+    Nat.card {x : F // W.Ψ₃.eval x = 0} = 4 :=
+  card_roots_Ψ₃_of_splits h2 h3 (IsAlgClosed.splits _)
 
 /-! ## The count and the structure theorem -/
 
@@ -293,12 +526,24 @@ noncomputable def torsionThreeEquiv :
     W.torsion 3 ≃ Option ((x : {x : F // W.Ψ₃.eval x = 0}) × {y : F // W.Equation x.1 y}) :=
   (Equiv.ofBijective _ torsionThreeOfPair_bijective).symm
 
-variable [IsAlgClosed F]
+/-- **`#E[3] = 9`** for an elliptic curve over any field of characteristic `≠ 2, 3` over which the
+`3`-division quartic **splits** and the `2`-division value is a **square at every root of it**: the
+point at infinity together with the two points above each of the four roots.
 
-/-- **`#E[3] = 9`** for an elliptic curve over an algebraically closed field of characteristic
-`≠ 2, 3`: the point at infinity together with the two points above each of the four roots of the
-`3`-division quartic. -/
-theorem card_torsion_three (h2 : (2 : F) ≠ 0) (h3 : (3 : F) ≠ 0) :
+⚠️ **Two hypotheses, and the second has no `n = 2` counterpart.**  At `n = 2` a torsion point *is*
+its `x`-coordinate — `y = negY x y` there — so `EllipticCurves.Torsion.TwoTorsion`'s
+`card_torsion_two_of_splits` needs the cubic to split and nothing else.  At `n = 3` the description
+of `E[3]` is `torsionThreeEquiv`, a **sigma** over the roots of `Ψ₃` and not an `Option` of them,
+and splitting `Ψ₃` fixes only the base of that sigma.  Each fibre is the solution set of a
+quadratic in `y` of discriminant `Ψ₂Sq.eval x` (`equation_iff_sq`), so a count needs that
+discriminant to be a square — **a condition on a different polynomial, which no amount of splitting
+`Ψ₃` supplies**.
+
+⚠️ The other half of `card_setOf_equation_eq_two_of_isSquare`'s pair of hypotheses is free here:
+`Ψ₂Sq.eval x ≠ 0` at a root of `Ψ₃` is `Ψ₂Sq_eval_ne_zero_of_root_Ψ₃`, which takes no closure and
+no squareness. -/
+theorem card_torsion_three_of_splits (h2 : (2 : F) ≠ 0) (h3 : (3 : F) ≠ 0)
+    (hsplits : W.Ψ₃.Splits) (hsq : ∀ x : F, W.Ψ₃.eval x = 0 → IsSquare (W.Ψ₂Sq.eval x)) :
     Nat.card (W.torsion 3) = 9 := by
   haveI : Finite {x : F // W.Ψ₃.eval x = 0} :=
     (W.finite_setOf_Ψ₃_root h3).to_subtype
@@ -306,23 +551,39 @@ theorem card_torsion_three (h2 : (2 : F) ≠ 0) (h3 : (3 : F) ≠ 0) :
   haveI : ∀ x : {x : F // W.Ψ₃.eval x = 0}, Finite {y : F // W.Equation x.1 y} :=
     fun x => (W.setOf_equation_finite x.1).to_subtype
   have hfib : ∀ x : {x : F // W.Ψ₃.eval x = 0}, Nat.card {y : F // W.Equation x.1 y} = 2 :=
-    fun x => card_setOf_equation_eq_two h2 (Ψ₂Sq_eval_ne_zero_of_root_Ψ₃ h2 x.2)
+    fun x => card_setOf_equation_eq_two_of_isSquare h2
+      (Ψ₂Sq_eval_ne_zero_of_root_Ψ₃ h2 x.2) (hsq x.1 x.2)
   have hroots : Fintype.card {x : F // W.Ψ₃.eval x = 0} = 4 := by
-    rw [← Nat.card_eq_fintype_card, card_roots_Ψ₃ h2 h3]
+    rw [← Nat.card_eq_fintype_card, card_roots_Ψ₃_of_splits h2 h3 hsplits]
   rw [Nat.card_congr torsionThreeEquiv, Finite.card_option, Nat.card_sigma,
     Finset.sum_congr rfl fun x _ => hfib x, Finset.sum_const, Finset.card_univ, hroots]
   norm_num
 
-/-- **The structure theorem for `E[3]`.**  Over an algebraically closed field of characteristic
-`≠ 2, 3`, the `3`-torsion subgroup of an elliptic curve is isomorphic to `ℤ/3ℤ × ℤ/3ℤ`.
+/-- **`#E[3] = 9`** for an elliptic curve over an algebraically closed field of characteristic
+`≠ 2, 3`: the point at infinity together with the two points above each of the four roots of the
+`3`-division quartic.
+
+Both hypotheses of `card_torsion_three_of_splits`, discharged by `IsAlgClosed.splits` and
+`IsAlgClosed.exists_pow_nat_eq`. -/
+theorem card_torsion_three [IsAlgClosed F] (h2 : (2 : F) ≠ 0) (h3 : (3 : F) ≠ 0) :
+    Nat.card (W.torsion 3) = 9 :=
+  card_torsion_three_of_splits h2 h3 (IsAlgClosed.splits _) fun x _ => isSquare_eval_Ψ₂Sq x
+
+/-- **The structure theorem for `E[3]`, over any field over which `Ψ₃` splits and `Ψ₂Sq` is a
+square at each of its roots.**  Away from characteristics `2` and `3`, the `3`-torsion subgroup of
+an elliptic curve is isomorphic to `ℤ/3ℤ × ℤ/3ℤ` under exactly the two hypotheses that give the
+count — no algebraic closure is involved.
 
 This is the `n = 3` instance of `E[n] ≅ (ℤ/nℤ)²`, obtained by feeding the count `#E[3] = 9` into
-the finite-abelian-group classification core `AddCommGroup.equiv_zmod_sq_of_card_sq`. -/
-theorem nonempty_torsionThree_addEquiv (h2 : (2 : F) ≠ 0) (h3 : (3 : F) ≠ 0) :
+the finite-abelian-group classification core `AddCommGroup.equiv_zmod_sq_of_card_sq`.  ⚠️ The rank
+argument at the prime `2` below is pure group theory on `W.torsion 3` and never looked at the
+field, which is why only the count had to be generalised. -/
+theorem nonempty_torsionThree_addEquiv_of_splits (h2 : (2 : F) ≠ 0) (h3 : (3 : F) ≠ 0)
+    (hsplits : W.Ψ₃.Splits) (hsq : ∀ x : F, W.Ψ₃.eval x = 0 → IsSquare (W.Ψ₂Sq.eval x)) :
     Nonempty (W.torsion 3 ≃+ ZMod 3 × ZMod 3) := by
   haveI := W.finite_torsion_three h3
   have hcard : Nat.card (W.torsion 3) = 3 ^ 2 := by
-    rw [card_torsion_three h2 h3]
+    rw [card_torsion_three_of_splits h2 h3 hsplits hsq]
     norm_num
   refine AddCommGroup.equiv_zmod_sq_of_card_sq three_pos (fun a => nsmul_mem_torsion a) hcard ?_
   intro p hp
@@ -348,6 +609,128 @@ theorem nonempty_torsionThree_addEquiv (h2 : (2 : F) ≠ 0) (h3 : (3 : F) ≠ 0)
       _ = 3 ^ 2 := hcard
       _ ≤ p ^ 2 := Nat.pow_le_pow_left hp3 2
 
+/-- **The structure theorem for `E[3]`.**  Over an algebraically closed field of characteristic
+`≠ 2, 3`, the `3`-torsion subgroup of an elliptic curve is isomorphic to `ℤ/3ℤ × ℤ/3ℤ`.
+
+Both hypotheses of `nonempty_torsionThree_addEquiv_of_splits`, discharged by `IsAlgClosed.splits`
+and `IsAlgClosed.exists_pow_nat_eq`. -/
+theorem nonempty_torsionThree_addEquiv [IsAlgClosed F] (h2 : (2 : F) ≠ 0) (h3 : (3 : F) ≠ 0) :
+    Nonempty (W.torsion 3 ≃+ ZMod 3 × ZMod 3) :=
+  nonempty_torsionThree_addEquiv_of_splits h2 h3 (IsAlgClosed.splits _)
+    fun x _ => isSquare_eval_Ψ₂Sq x
+
 end Count
+
+/-! ## Non-vacuity of `exists_equation'`: an algebraically closed field of characteristic `2`
+
+⚠️ **A lemma that drops a hypothesis has said nothing until the hypothesis is shown to have been
+excluding something real.**  The witness below is `y² + xy = x³ + 1` over
+`AlgebraicClosure (ZMod 2)` — the tuple `⟨1, 0, 0, 0, 1⟩`, on the **ordinary** branch `a₁ ≠ 0`.
+⚠️ **It is the same tuple `EllipticCurves.Torsion.TriplingSurjective` uses for the same purpose
+over `ZMod 2` itself** (`curveChar2` there, and its neighbour in
+`EllipticCurves.Torsion.TwoTorsionCharTwo`); that block was read before this one was written, and
+what could not be copied from it is the *proof style*, not the curve — see
+`Δ_curveAlgClosureCharTwo` below.
+
+⚠️ **`exists_equation` cannot be applied here at all.**  It asks for `(2 : F) ≠ 0`, and
+`two_eq_zero_algClosureZModTwo` proves the opposite over this field.  This is not a case the
+`≠ 2` form proves less cleanly; it is a case no use of it can be *stated*.
+
+The closure is genuinely needed and is not being dropped alongside the characteristic hypothesis:
+`exists_equation'` keeps `[IsAlgClosed F]`, and over `ℚ` the curve `y² = x³ - 2` has no point above
+`x = 0`.
+
+⚠️ **Import price of this section, measured on the ELABORATOR and not on a walker** — seed the
+base import list, `run_meta do for m in (← Lean.getEnv).header.moduleNames do IO.println m`, and
+take the added set by `comm -13`.  `Mathlib.Algebra.Field.ZMod` is **`+1`**, added set the printable
+singleton `{Mathlib.Algebra.Field.ZMod}`; `Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure` is
+**`+0`**, added set **empty**.  The `EllipticCurves`-package closure moves by **`+0`** (8 modules
+including this one).  ⚠️ **No all-packages absolute is quoted, deliberately**: both deltas are
+small enough to enumerate, which is what makes them reproduce, and an absolute would be a fifth
+mutually inconsistent figure carrying no decision.
+
+⚠️ **AND THE `+0` IS NOT REACHED THROUGH `[IsAlgClosed F]`, WHICH IS A DIFFERENT MODULE.**  The
+class lives in `Mathlib.FieldTheory.IsAlgClosed.Basic`, and `…IsAlgClosed.AlgebraicClosure` is a
+strictly later module that imports `Basic` — measured, `Basic`'s own closure does **not** contain
+it.  What makes it free here is that `EllipticCurves.Fixtures` imports
+`Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure` **by name**, and this file reaches `Fixtures`
+through `EllipticCurves.Torsion.TwoTorsion`; of `Fixtures`' two imports it is the only carrier.
+⚠️ **The distinction is the whole value of the figure**: a round that reads *"free through the
+typeclass"* will believe the import is still free after `Fixtures` changes, and it will not be. -/
+
+section Nonvacuity
+
+/-- ⚠️ **The base field really is of characteristic `2`** — this is what makes `exists_equation`
+inapplicable and `exists_equation'` the only route to the certificate below.  `ZMod 2` has
+characteristic `2` and the structure map into its algebraic closure is a ring hom between fields,
+hence injective. -/
+private lemma two_eq_zero_algClosureZModTwo : (2 : AlgebraicClosure (ZMod 2)) = 0 := by
+  have : CharP (AlgebraicClosure (ZMod 2)) 2 :=
+    charP_of_injective_algebraMap
+      (algebraMap (ZMod 2) (AlgebraicClosure (ZMod 2))).injective 2
+  exact_mod_cast CharP.cast_eq_zero (AlgebraicClosure (ZMod 2)) 2
+
+/-- `y² + xy = x³ + 1` over `AlgebraicClosure (ZMod 2)` — the tuple `⟨1, 0, 0, 0, 1⟩`.
+
+⚠️ `noncomputable` because `AlgebraicClosure.instField` is, not because anything here is. -/
+private noncomputable def curveAlgClosureCharTwo : Affine (AlgebraicClosure (ZMod 2)) :=
+  ⟨1, 0, 0, 0, 1⟩
+
+/-- `Δ = 1` on that curve, so it is not a singular Weierstrass equation dressed up as a witness:
+`b₂ = 1`, `b₄ = 0`, `b₆ = 4`, `b₈ = 1`, and
+`Δ = -b₂²b₈ - 8b₄³ - 27b₆² + 9b₂b₄b₆ = -1 - 432 = -433`, which is `1 - 217 · 2`.
+
+⚠️ **No form of `decide` is available here**, because `AlgebraicClosure (ZMod 2)` carries no
+`DecidableEq` — so the arithmetic is discharged by `linear_combination` against
+`two_eq_zero_algClosureZModTwo` instead.  ⚠️ **That is what could not be copied from the `ZMod 2`
+witnesses this tuple came from**, where the corresponding certificate is one `decide`: the exact
+analogue of `two_eq_zero_algClosureZModTwo` is
+`EllipticCurves.Torsion.TriplingSurjective`'s `two_eq_zero_zmod_two`, proved `by decide`, and
+`EllipticCurves.Torsion.TwoTorsionCharTwo`'s char-`2` certificates are the same.  ⚠️ **It is the
+`decide` FAMILY and not `decide +kernel` specifically**: over all **440** tracked `.lean` files at
+`e4345ae`, ⚠️ **read with `git show` at that sha and not from a working tree**, with block comments
+stripped and the seed `(?<![A-Za-z0-9_'])decide(?![A-Za-z0-9_'])`, `decide +kernel` is **8**
+occurrences in **6** files against **105** bare ones in **55**; counted *without* stripping, which
+admits the prose mentions, it is **13** in **7** against **152** in **71**.  **Both readings say
+the same thing and neither supports a universal** — so the claim here is only that the recipe those
+files use, in either spelling, is unavailable over this field.
+
+⚠️ **The sha is load-bearing, and it is chosen to PREDATE this paragraph**, which contains the
+tokens it counts: a reading taken on the working tree counts the sentence reporting it.  Unstripped,
+the same seed returns **14** in **8** / **153** in **72** at `217b44e`, the head that first wrote
+this paragraph, **15** in **8** / **158** in **72** at `63bdc44`, the head that revised it, and
+⚠️ **the same 15 in 8 / 158 in 72 at `e154f5f`, the head that revised it again.**
+
+⚠️ **So the figure does NOT move at every round — it moves when the round TOUCHES the token.**  The
+two rounds that added an occurrence moved it; the round that only reprinted numerals left it where
+it was.  ⚠️ **That is the dangerous half and not the safe one: a self-counting census can stand
+still while nothing about it has been made stable**, and its author reads the stillness as safety.
+Only a sha older than the text is stable, which is why one is named above.
+
+The coefficient is `-217` because `Δ - 1 = -433 - 1 = -434 = -217 · 2`; ⚠️ **it is
+`(433 + 1) / 2` and not `(433 - 1) / 2`, which is `216`** — running `-216` leaves `ring` with the
+residual `-2 = 0`. -/
+private lemma Δ_curveAlgClosureCharTwo : curveAlgClosureCharTwo.Δ = 1 := by
+  simp only [WeierstrassCurve.Δ, WeierstrassCurve.b₂, WeierstrassCurve.b₄, WeierstrassCurve.b₆,
+    WeierstrassCurve.b₈, curveAlgClosureCharTwo]
+  linear_combination (-217 : AlgebraicClosure (ZMod 2)) * two_eq_zero_algClosureZModTwo
+
+/-- The witness is a genuine elliptic curve. -/
+private instance : curveAlgClosureCharTwo.IsElliptic := by
+  rw [WeierstrassCurve.isElliptic_iff, Δ_curveAlgClosureCharTwo]
+  exact isUnit_one
+
+/-- **Every `x` over `AlgebraicClosure (ZMod 2)` lies under a point of `y² + xy = x³ + 1`.**
+
+⚠️ **This is the statement `exists_equation` cannot be instantiated at**, because its
+`(2 : F) ≠ 0` is false over this field — and it is the whole content of dropping that hypothesis.
+⚠️ Note what it does *not* say: `card_setOf_equation_eq_two` is **not** available here and would
+be false in general, since over this field the fibre above an `x` with `a₁x + a₃ = 0` is a single
+point. -/
+private theorem exists_equation_curveAlgClosureCharTwo (x : AlgebraicClosure (ZMod 2)) :
+    ∃ y, curveAlgClosureCharTwo.Equation x y :=
+  exists_equation' x
+
+end Nonvacuity
 
 end WeierstrassCurve.Affine

@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 The Elliptic Curves formalisation contributors. All rights reserved.
+Copyright (c) 2026 LANA Project. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: The Elliptic Curves formalisation contributors
+Authors: LANA Project
 -/
 import EllipticCurves.Fixtures
 import EllipticCurves.FunctionField.PullbackPrincipalityThree
@@ -64,12 +64,13 @@ is how `WeilPairingAlternatingThree` obtains the point `P` with `[3]P = T` that 
 translates by.  A theorem that discharges a hypothesis inherits the hypotheses of its *proof*, not
 those of the statement it discharges, which is why this file exists rather than an edit to
 `WeilPairingAlternatingThree` — whose conditional statement is unchanged, so that a future
-general-field discharge has somewhere to land.  `hprin` over a general field is open at both `n`.
+general-field discharge has somewhere to land.  `hprin` over a general field is open at `n = 3`.
 
 ⚠️ **`h2` and `h3` are both genuinely needed, and not for symmetric reasons.**  `h3` enters only
-through `mulByThreeEndo`, which the statement mentions; `h2` enters through the doubling slope that
-produces the fibre point `P`, which is why `exists_nsmul_three_eq` and
-`exists_nsmul_divisor_eq_divisor_mulByThreeEndo`'s producer need it.  See
+through `mulByThreeEndo`, which the statement mentions; `h2` enters through the doubling slope
+inside `exists_nsmul_divisor_eq_divisor_mulByThreeEndo`'s producer.  ⚠️ **It no longer enters
+through `exists_nsmul_three_eq`, which this paragraph used to name as a second carrier of it**:
+`#2253` removed that binder, so the `h2` here has exactly one source and not two.  See
 `PullbackPrincipalityThree`'s docstring for the hypothesis accounting.
 
 ⚠️ **`[IsDedekindDomain W.CoordinateRing]` is not a hypothesis of anything here.**  It is a global
@@ -139,9 +140,9 @@ open Classical in
 
 `weilPairingMu` is indexed by a proof `hpow` that the pairing element is an `n`-th root of unity, so
 the statement produces one; it costs nothing, since the previous theorem already gives
-`e_3(T, T) = 1` and `1 ^ n = 1`.  The `n` is arbitrary for the same reason — this is the group
-identity of `μ_n(F)` for whichever `n` the caller has packaged the value in, not a claim that `e_3`
-lands in `μ_n` for `n ≠ 3`.
+`e_3(T, T) = 1` and `1 ^ n = 1`.  The `n` carries only the `[NeZero n]` that `weilPairingMu`
+binds, for the same reason — this is the group identity of `μ_n(F)` for whichever `n ≠ 0` the
+caller has packaged the value in, not a claim that `e_3` lands in `μ_n` for `n ≠ 3`.
 
 The `μ_n`-level reduction is `weilPairingMu_self_of_translateEndo_fixed`
 (`WeilPairingAlternatingMu`), whose own hypothesis is the translation-invariance that the previous

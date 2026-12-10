@@ -1,10 +1,11 @@
 /-
-Copyright (c) 2026 The Elliptic Curves formalisation contributors. All rights reserved.
+Copyright (c) 2026 LANA Project. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: The Elliptic Curves formalisation contributors
+Authors: LANA Project
 -/
 import EllipticCurves.Fixtures
 import EllipticCurves.FunctionField.PlacePullback
+import EllipticCurves.Torsion.FourNeZero
 
 /-!
 # `[2]` fixes the point at infinity, and is unramified there
@@ -75,7 +76,20 @@ the passage from `q(genX)` to the coordinate-ring class `mk W (C q)` is.
   `ramificationIdxTwo h2 (some (pointClosedPoint h)) = 1` at every affine `2`-torsion point over an
   algebraically closed base field.  What ramifies there is the degree-`4` map `x ∘ [2] : ℙ¹ → ℙ¹`
   — which is exactly the `Ψ₂Sq` vanishing this file exploits — and not `[2] : E → E`, a separable
-  isogeny.  Indices at a place lying over an *affine* place are still computed nowhere.
+  isogeny.
+  ⚠️ **And this bullet used to end** *"Indices at a place lying over an affine place are still
+  computed nowhere"*.  ⚠️ **In the source *affine* is italic, and the emphasis is named here
+  rather than reproduced inside the span**, because a single-asterisk span inside a marked
+  quotation is `<em>` inside `<em>` and shows a reader nothing (`README.md`, `### Retired
+  claims`).  The clause is **false**:
+  `ramificationIdxTwo_eq_one_of_comapProjPointTwo_eq_projPointOfPoint`
+  (`EllipticCurves.FunctionField.MulByTwoFibreAffine`, `#774`) gives `ramificationIdxTwo h2 p = 1`
+  from `comapProjPointTwo h2 p = projPointOfPoint W S` for **every** `S : W.Point` — its headline
+  says `[2]` is unramified over every rational point — so the affine `S` are covered along with
+  `S = O`, over an algebraically closed base field.  It landed at `903f6b1`, **1 h 6 m** after
+  `903ef4d` last wrote the retired clause.  ⚠️ What that theorem does **not** reach, and what is
+  still untouched both here and there, is a place lying over a closed point that is *not* the
+  closed point of an `F`-rational point; its own docstring says so.
 * **The degree formula `∑_{p ↦ q} e_p · f_p = 4`.**  ⚠️ **This bullet used to read** *"The degree
   formula `∑_{p ↦ q} e_p · deg p = 4`.  That needs finiteness of the fibres of
   `comapProjPointTwo`, which is not in this tree; it is also what `pullbackDivisor` as a map of
@@ -151,12 +165,6 @@ lemma ordInfty_eval_map_genX {q : F[X]} (hq : q ≠ 0) :
   ring
 
 /-! ### The order at infinity of `x ∘ [2]` -/
-
-/-- The scalar `4` is nonzero when `2` is: this is what makes `Ψ₂Sq` a genuine cubic. -/
-private lemma four_ne_zero_of_two_ne_zero (h2 : (2 : F) ≠ 0) : (4 : F) ≠ 0 := by
-  have h : (4 : F) = 2 * 2 := by norm_num
-  rw [h]
-  exact mul_ne_zero h2 h2
 
 /-- **`ordInfty (x ∘ [2]) = -2`.** The duplication formula writes `x(2P) = Φ₂(x)/Ψ₂Sq(x)` with
 `natDegree (Φ 2) = 4` and `natDegree Ψ₂Sq = 3`, so the pole orders at infinity are `8` and `6` and

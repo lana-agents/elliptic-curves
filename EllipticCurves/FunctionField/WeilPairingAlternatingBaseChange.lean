@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 The Elliptic Curves formalisation contributors. All rights reserved.
+Copyright (c) 2026 LANA Project. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: The Elliptic Curves formalisation contributors
+Authors: LANA Project
 -/
 import EllipticCurves.Fixtures
 import EllipticCurves.FunctionField.FunctionFieldBaseChange
@@ -97,7 +97,7 @@ need.  **No `[IsAlgClosed F]` anywhere in this file.**  No rung 4, no Ward, no
 
 On naming: `_two` and `_three` track the **isogeny**, per the `## Naming` section of
 `EllipticCurves.FunctionField.WeilPairing` (`#886`).  ⚠️ They do not say the exponent is fixed —
-`exists_weilPairingMu_self_eq_one_of_hprin_two` quantifies over an arbitrary `n` for its `μ_n(F)`,
+`exists_weilPairingMu_self_eq_one_of_hprin_two` quantifies over every `n ≠ 0` for its `μ_n(F)`,
 and its `n = 2`-ness is entirely in `mulByTwoEndo`.  An unsuffixed name on this front means
 isogeny-general, and no declaration here is.
 
@@ -192,7 +192,7 @@ theorem translateEndo_eq_self_of_mul_algebraMap_sq_eq_of_baseChange
       * functionFieldMap W K g ^ 2 = mulByTwoEndo h2' (functionFieldMap W K f) := by
     rw [← functionFieldMap_algebraMap_base, ← map_pow, ← map_mul, hsq,
       functionFieldMap_mulByTwoEndo h2 h2']
-  obtain ⟨xP, yP, hP, hdouble⟩ := exists_equation_nsmul_two_eq h2' h'
+  obtain ⟨xP, yP, hP, hdouble⟩ := exists_equation_nsmul_two_eq h'
   have key : translateEndo h'.left (functionFieldMap W K g) = functionFieldMap W K g :=
     translateEndo_eq_self_of_mul_algebraMap_sq_eq h2' hP h'.left
       (translatePoint_add hP hP h'.left hdouble) hgne
@@ -241,8 +241,9 @@ open Classical in
 
 `weilPairingMu` is indexed by a proof that the pairing element is an `n`-th root of unity, so the
 statement produces one; it costs nothing, since the previous theorem gives `e_2(T, T) = 1` and
-`1 ^ n = 1`.  The `n` is arbitrary for the same reason — this is the group identity of `μ_n(F)` for
-whichever `n` the caller packaged the value in. -/
+`1 ^ n = 1`.  The `n` carries only the `[NeZero n]` that `weilPairingMu` binds, for the same
+reason — this is the group identity of `μ_n(F)` for whichever `n ≠ 0` the caller packaged the
+value in. -/
 theorem exists_weilPairingMu_self_eq_one_of_hprin_two (h2 : (2 : F) ≠ 0)
     (h : W.Nonsingular x₂ y₂) (htors : Point.some x₂ y₂ h ∈ W.torsion 2)
     (hprin : ∀ f : W.FunctionField, f ≠ 0 →
@@ -300,7 +301,7 @@ theorem translateEndo_eq_self_of_mul_algebraMap_cube_eq_of_baseChange
       * functionFieldMap W K g ^ 3 = mulByThreeEndo h2' h3' (functionFieldMap W K f) := by
     rw [← functionFieldMap_algebraMap_base, ← map_pow, ← map_mul, hcube,
       functionFieldMap_mulByThreeEndo h2 h3 h2' h3']
-  obtain ⟨xP, yP, xQ, yQ, hP, hQ, hdouble, hsum⟩ := exists_equation_nsmul_three_eq h2' h' htorsK
+  obtain ⟨xP, yP, xQ, yQ, hP, hQ, hdouble, hsum⟩ := exists_equation_nsmul_three_eq h' htorsK
   have htorsK' : torsionPoint h'.left + torsionPoint h'.left + torsionPoint h'.left = 0 :=
     add_add_self_eq_zero_of_mem_torsion_three htorsK
   have key : translateEndo h'.left (functionFieldMap W K g) = functionFieldMap W K g := by

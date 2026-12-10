@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 The Elliptic Curves formalisation contributors. All rights reserved.
+Copyright (c) 2026 LANA Project. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: The Elliptic Curves formalisation contributors
+Authors: LANA Project
 -/
 import EllipticCurves.Fixtures
 import EllipticCurves.FunctionField.MulByNDegreeGeneral
@@ -85,7 +85,19 @@ is no longer is *load-bearing*.
 ⚠️ `isSeparable_mulByNEndoFieldRange_of_charZero` (`EllipticCurves.FunctionField.MulByNInertia`,
 `#1221`) is `CharZero` and carries **no** `3`-smoothness, so it reached `n = 5` before anything here
 did.  It gives separability only, and it is now no longer the only statement in the tree that does
-so at `n = 5`; it is still the only one that does so without `[IsAlgClosed F]`.
+so at `n = 5`.
+
+⚠️ **The clause that used to close that sentence is RETIRED** (`README.md`, `### Retired claims`),
+and it is quoted rather than deleted.  `263f6e1` (`#1523` items 1–3) wrote
+
+> *it is still the only one that does so without `[IsAlgClosed F]`*
+
+and that is false as of `#2217`: `isSeparable_mulByNEndoFieldRange_of_card`
+(`EllipticCurves.FunctionField.PullbackPrincipalityNRationalTorsion`) is closure-free too, and so
+is its `IntermediateField` form.  ⚠️ **What survives is a sharper statement, not a weaker one**: the
+two trade the closure for different things — `[CharZero F]` there, the rationality of `E[n]` here —
+and **neither implies the other**, since `hcard` fails over `ℚ` at every `n ≥ 3` while
+`[CharZero F]` fails wherever `E[n] ⊆ E(F)` is arranged in positive characteristic.
 
 ## The presentations of `[n]∗F(W)`, and which one carries what
 
@@ -105,19 +117,41 @@ docstring explains the trade-off in full and it is `n`-independent; the short fo
 ⚠️ **The `Subfield` degree crossing is not needed and is deliberately not consumed.**  `#1221`'s
 `finrank_mulByNEndoFieldRange_of_smooth` (`EllipticCurves.FunctionField.MulByNInertia`) does cross
 the degree, but the sandwich runs entirely in the `IntermediateField` lattice and the `Subfield`
-form of the equality is `SetLike.ext` off the headline — no second degree computation, and hence no
-import of `MulByNInertia` with its `[IsDedekindDomain W.CoordinateRing]` variable block.  The
+form of the equality is `SetLike.ext` off the headline — no second degree computation, and hence
+no import of `MulByNInertia` with its `[IsDedekindDomain W.CoordinateRing]` variable block.  The
 `Normal` and `IsGalois` crossings go along `mulByNFieldRangeEquivSubfield` (`#1219`) instead.
 
-## ⚠️ The `Subfield` `Normal`/`IsGalois` are new relative to `n = 2` and `n = 3`
+## ⚠️ The `Subfield` `Normal`/`IsGalois` crossing, and the `n = 2` / `n = 3` twins
 
-`MulByTwoGalois` and `MulByThreeGalois` cross **only separability** into the `Subfield`
-presentation, and their docstrings give a reason that applies to the `Subring` — not to the
-`Subfield`.  Mathlib has `Normal.of_equiv_equiv` and `IsGalois.of_equiv_equiv` with exactly the
-`hcomp` shape `Algebra.IsSeparable.of_equiv_equiv` takes, so the crossing costs one line each.  They
-are shipped here.  ⚠️ This is a genuine addition, not a mirror: at `n = 2` and `n = 3` the
-corresponding `Subfield` statements are still absent from the tree, and closing that gap is a
-separate (small) `#699`-style question, not this file's business.
+Mathlib has `Normal.of_equiv_equiv` and `IsGalois.of_equiv_equiv` with exactly the `hcomp` shape
+`Algebra.IsSeparable.of_equiv_equiv` takes, so the crossing costs one line each.  They are shipped
+here at every `3`-smooth `n ≠ 0`, along `mulByNFieldRangeEquivSubfield` (`#1219`) — the index bound
+spelled out because `(0 : ℕ).primeFactors = ∅` makes `hfac` vacuous at `n = 0` while every
+declaration below binds `n ≠ 0` as well (`#2010`).
+
+⚠️ **The clause this paragraph used to carry is retired, and it had been false for sixteen
+days** — it read *"`MulByTwoGalois` and `MulByThreeGalois` cross **only separability** into the
+`Subfield` presentation … at `n = 2` and `n = 3` the corresponding `Subfield` statements are
+still absent from the tree, and closing that gap is a separate (small) `#699`-style question"* (a
+**partial** quotation of a four-sentence paragraph, joined at the ellipsis), written at `06d36c8`,
+2026-08-30T08:57:39Z.  `#1244` closed that gap at `c2db2cc`, **1 h 12 min later**:
+`normal_mulByTwoEndoFieldRange_of_isAlgClosed` and `isGalois_mulByTwoEndoFieldRange_of_isAlgClosed`
+(`EllipticCurves.FunctionField.MulByTwoGalois`) with their `n = 3` twins
+(`EllipticCurves.FunctionField.MulByThreeGalois`) are exactly the statements it called absent, and
+both files record it in their own docstrings — *"Until `#1244` the `Subfield` column really did
+hold separability alone"*.  ⚠️ **Live citations and not prose pointers**: both modules are in
+this file's import closure, through `EllipticCurves.FunctionField.MulByNSeparable`.
+
+⚠️ **What survives is the narrow claim, and it is why this section stays**: the general-`n`
+`Subfield` statements below are not read off the `n = 2` / `n = 3` ones and share no proof with
+them, and no `3`-smooth-`n` `Subfield` **`Normal` or `IsGalois`** statement existed before this
+file.  ⚠️ **The separability half of that column DID exist, and the unqualified form of this
+sentence was false on exactly one declaration**:
+`isSeparable_mulByNEndoFieldRange_of_smooth` (`EllipticCurves.FunctionField.MulByNSeparable`)
+binds the same `hfac` and concludes in the same `Subfield`, and it landed at `41b9796`,
+**3 h 26 min before** this file's own crossings at `06d36c8`.  It is a live citation on the route
+named just above, and `isGalois_mulByNEndoFieldRange_of_smooth` below reuses it in its proof
+rather than reproving it.
 
 ## ⚠️ The transcendence parameter, and which clauses below name it
 
@@ -409,7 +443,9 @@ theorem isGalois_mulByNFieldRange_of_smooth [IsAlgClosed F] (h2 : (2 : F) ≠ 0)
 `Subfield` coercion is one.  Carried across `mulByNFieldRangeEquivSubfield` (`#1219`), which is the
 identity on elements.
 
-⚠️ New relative to `n = 2` and `n = 3`, which cross only separability; see the module docstring.
+⚠️ New relative to `n = 2` and `n = 3` in the narrow sense the module docstring states: this is not
+read off `normal_mulByTwoEndoFieldRange_of_isAlgClosed` or its `n = 3` twin and shares no proof with
+them.  It is **not** that the numeral files lack the statement — they have carried it since `#1244`.
 There is deliberately no `Subring` version, for the reason `#759` established. -/
 theorem normal_mulByNEndoFieldRange_of_smooth [IsAlgClosed F] (h2 : (2 : F) ≠ 0) (h3 : (3 : F) ≠ 0)
     {n : ℕ} (hn : n ≠ 0) (hfac : ∀ p ∈ n.primeFactors, p = 2 ∨ p = 3)

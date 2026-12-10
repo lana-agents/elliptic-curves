@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 The Elliptic Curves formalisation contributors. All rights reserved.
+Copyright (c) 2026 LANA Project. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: The Elliptic Curves formalisation contributors
+Authors: LANA Project
 -/
 import EllipticCurves.Fixtures
 import EllipticCurves.FunctionField.CoordinateRingNormalGeneral
@@ -42,7 +42,16 @@ side condition at all.
 
 The only gated input to rung 5 is `hprin`, and `hprin` is a **hypothesis** of the statement at every
 `n` — it does not get harder as `n` grows, and *here* it stays open at every index; `#962` is that
-gate at `n = 2` and `n = 3`.  ⚠️ **That citation used to be stated at every index; it over-reaches
+gate at `n = 3` (discharged as of `#2216`).
+⚠️ **That citation read *"`#962` is that gate at `n = 2` and `n = 3`"* until `#2029` discharged
+`hprin` at `n = 2` over an arbitrary field with `(2 : F) ≠ 0`, and the narrowing is retired once, in
+`EllipticCurves.FunctionField.PullbackPrincipalityN`'s `## Scope`** (`### Retired claims`); ⚠️
+⚠️ **That clause read *"`n = 3` is untouched by that discharge"* until `#2216`**, which
+discharges `hprin` at `n = 3` over an arbitrary field with `(2 : F) ≠ 0` and `(3 : F) ≠ 0`
+(`exists_nsmul_divisor_eq_divisor_mulByThreeEndo_general`,
+`EllipticCurves.FunctionField.PullbackPrincipalityThreeGeneral`), so `#962` is now discharged at
+**both** of its indices and the third narrowing is retired in the same one place as the first two.
+⚠️ **That citation used to be stated at every index; it over-reaches
 the record and is retired once, in `EllipticCurves.FunctionField.PullbackPrincipalityN`'s
 `## Scope`** (`### Retired claims`, `#1888`). ⚠️ **It is not open everywhere, and it is not open
 uniformly over an arbitrary field either.** Over `F̄` it is discharged at every `n` with
@@ -172,10 +181,14 @@ alone beside that pair; ⚠️ and the `y`-half — `ωₙ/(2ψₙ³)` as `y(n �
 index**: `nsmul_eq_some_omegaY_of_ΨSq_ne_zero` (`EllipticCurves.Torsion.NsmulYPeriodic`, PR #579),
 under the same `ΨSqₙ(x) ≠ 0` and `(2 : F) ≠ 0` the `x`-half asks.  ⚠️ So the whole *pair* is
 available at every index, and the `#251` bullets on the Weil-pairing front no longer name an open
-gate.  ⚠️ `EllipticCurves.Torsion.NsmulOrder` is cited and not consumed — it is not in this file's
-import closure.  ⚠️ **`MulByNXCoordFormula` is now consumed**: this sentence used to say that it too
-was only cited, and that was exactly the reason `n = 5` looked unreachable.  The edge costs **10
-modules** in the import closure (`79 → 89`) and cannot cycle — that file names nothing in this one.
+gate.  ⚠️ **`MulByNXCoordFormula` is now consumed**: this sentence used to say that it too was only
+cited, and that was exactly the reason `n = 5` looked unreachable.  The edge cost **10** modules in
+the import closure — `78 → 88` at `6df393f`, the module itself not counted, which is the convention
+`EllipticCurves.Galois.SubfieldAut` publishes — and cannot cycle, that file names nothing in this
+one.  ⚠️ `EllipticCurves.Torsion.NsmulOrder` is cited and not consumed, but it **is** in this
+file's import closure, and that same edge is what put it there: `MulByNXCoordFormula` reaches it
+transitively.  This clause used to deny it, and the sentence beside it is what falsified it, in one
+commit (`README.md` `## Import-closure figures`).
 The two-reading account is `EllipticCurves.FunctionField.MulByNPullback`.
 
 ## Non-vacuity

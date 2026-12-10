@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 The Elliptic Curves formalisation contributors. All rights reserved.
+Copyright (c) 2026 LANA Project. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: The Elliptic Curves formalisation contributors
+Authors: LANA Project
 -/
 import EllipticCurves.Fixtures
 import EllipticCurves.FunctionField.PullbackPrincipalityThree
@@ -84,7 +84,7 @@ point `P` with `[n]P = T` that its second product translates by.  A theorem that
 hypothesis inherits the hypotheses of its *proof*, not those of the statement it discharges, which
 is why this file exists rather than an edit to `WeilPairingRootIndependence` — whose conditional
 statements are unchanged, so that a future general-field discharge has somewhere to land.
-⚠️ `hprin` over a **general** field is open at both `n`, and is a different statement from anything
+⚠️ `hprin` over a **general** field is open at `n = 3`, and is a different statement from anything
 here.
 
 ⚠️ **`[IsDedekindDomain W.CoordinateRing]` is not a hypothesis of anything here.**  It is a global
@@ -198,9 +198,9 @@ open Classical in
 
 `weilPairingMu` is indexed by a proof `hpow` that the pairing element is an `n`-th root of unity, so
 the statement produces one for each `g`; it costs nothing, since the theorem above already gives
-`e_2(T, T) = 1` and `1 ^ n = 1`.  The `n` is arbitrary for the same reason — this is the group
-identity of `μ_n(F)` for whichever `n` the caller has packaged the value in, not a claim that `e_2`
-lands in `μ_n` for `n ≠ 2`.
+`e_2(T, T) = 1` and `1 ^ n = 1`.  The `n` carries only the `[NeZero n]` that `weilPairingMu`
+binds, for the same reason — this is the group identity of `μ_n(F)` for whichever `n ≠ 0` the
+caller has packaged the value in, not a claim that `e_2` lands in `μ_n` for `n ≠ 2`.
 
 The `μ_n`-level reduction is `weilPairingMu_self_of_translateEndo_fixed`
 (`WeilPairingAlternatingMu`), whose own hypothesis is the translation-invariance that the theorem

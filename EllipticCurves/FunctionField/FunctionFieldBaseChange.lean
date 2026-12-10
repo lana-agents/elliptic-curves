@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 The Elliptic Curves formalisation contributors. All rights reserved.
+Copyright (c) 2026 LANA Project. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: The Elliptic Curves formalisation contributors
+Authors: LANA Project
 -/
 import EllipticCurves.FunctionField.MulByThreeEndomorphism
 import EllipticCurves.FunctionField.MulByTwoEndomorphism
@@ -70,9 +70,7 @@ two.
 
 The divisor-level compatibilities — `divisor` and `divisorProj` — are not here. They are not
 coordinate computations: they need the behaviour of `functionFieldMap` on the places of `F(W)`,
-which is a genuinely different argument. A `Point.map` bridge identifying the base-changed torsion
-point with the image of the original is likewise still missing; the analogous gadget for
-`F → F(W)` is `torsionPointMap` (`TranslationTorsionMap.lean`).
+which is a genuinely different argument.
 
 ⚠️ **`weilPairingElt` was in that list and did not belong there.** The sentence above used to read
 *"The divisor-level compatibilities — `divisor`, `divisorProj`, **and hence `weilPairingElt`** —
@@ -83,9 +81,42 @@ and no divisor, so `map_div₀` and `functionFieldMap_translateEndo` transport i
 with the descent corollaries that follow from `functionFieldMap_injective`. ⚠️ A prose pointer and
 not an `import`: that module sits above this one.
 
+⚠️ **The `Point.map` bridge was in that list too, and it is built.** The first paragraph used to
+continue *"A `Point.map` bridge identifying the base-changed torsion point with the image of the
+original is likewise still missing; the analogous gadget for `F → F(W)` is `torsionPointMap`
+(`TranslationTorsionMap.lean`)."* It is
+`EllipticCurves.FunctionField.FunctionFieldBaseChangeN`, which ships `functionFieldMapAlgHom`,
+`functionFieldPointMap`, `functionFieldPointMap_some`, `functionFieldPointMap_genericPoint`,
+`functionFieldPointMap_nsmul_genericPoint` and `basePointMap` — the last of these described there,
+in the retired clause's own comparison, as the *"analogue of `torsionPointMap`, which is the same
+gadget for `F → F(W)`"*. `EllipticCurves.FunctionField.WeilPairingAlternatingBaseChangeN` consumes
+it. ⚠️ A prose pointer and not an `import`: that module, like the one named above, sits above this
+one. The `divisor` / `divisorProj` half of the first paragraph is untouched by this and stands.
+
+⚠️ **The retirement above was written by the commit that last rewrote this clause, and did not
+reach it.** `d137db1` retired `weilPairingElt` and reflowed the `Point.map` sentence in the same
+diff; `FunctionFieldBaseChangeN` landed at `b821a45`, **18 h 13 m** later, and the clause stood
+through every subsequent edit to this file.
+That is the failure mode of the heading and not of the author: a `## Remaining work` paragraph is a
+negative existential over the whole tree, so the commit that falsifies it is a commit to a
+*different* file and no diff on this one ever shows it. `#1982` files the class. ⚠️ **And the cost
+is not only a misread**: this clause sent a later worker to build `functionFieldPointMap` a second
+time before `FunctionFieldBaseChangeN` was found.
+
 ⚠️ It is the **rung-5 datum** `div g_S = [n]∗(S)` that needs the divisor half, not the pairing
 element built from it — which is why the ease of that transport says nothing about the difficulty
 of this section's remaining work.
+
+⚠️ **The `divisor` half of the first paragraph is now built, and `divisorProj` is not.** That
+paragraph says *"The divisor-level compatibilities — `divisor` and `divisorProj` — are not here"*;
+the affine `divisor` half is `EllipticCurves.FunctionField.DivisorBaseChange`, which proves
+`ord w (functionFieldMap f) = e * ord v f` for a closed point `w` lying over `v` and reads it on
+`divisor`. It does exactly what this paragraph predicts it must — *"they need the behaviour of
+`functionFieldMap` on the places of `F(W)`"* — by parameterising the place relation with
+`Ideal.LiesOver` rather than constructing it. ⚠️ **`divisorProj` is genuinely untouched there**: the
+point at infinity is not a height-one prime and that module states nothing about it, so the
+`divisorProj` half of the sentence stands unchanged. ⚠️ A prose pointer and not an `import`: that
+module sits above this one.
 
 ## ⚠️ Eight `@[simp]` attributes were removed here, and the lemmas kept (`#1278`)
 

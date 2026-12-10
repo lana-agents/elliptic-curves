@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 The Elliptic Curves formalisation contributors. All rights reserved.
+Copyright (c) 2026 LANA Project. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: The Elliptic Curves formalisation contributors
+Authors: LANA Project
 -/
 import EllipticCurves.Fixtures
 import EllipticCurves.FunctionField.MulByThreeFibre
@@ -82,8 +82,10 @@ true are worth naming, because both are hypothesis bookkeeping rather than mathe
 * `card_torsion_three` needs **both** `(2 : F) ≠ 0` and `(3 : F) ≠ 0`, where `card_torsion_two`
   needs only the former.  So the class computation carries `h3` even though nothing in the divisor
   algebra does.
-* `exists_nsmul_three_eq` needs **only** `(2 : F) ≠ 0` — the surjectivity of `[3]` on `E(F̄)` goes
-  through the tangent slope of a doubling, not through `3`.  Do not thread an `h3` into it.
+* `exists_nsmul_three_eq` needs ⚠️ **NEITHER, as of `#2253`** — the surjectivity of `[3]` on `E(F̄)`
+  goes through the tangent slope of a doubling, not through `3`, and the `(2 : F) ≠ 0` it used to
+  carry was spent only on producing a point above a given `x`, which `exists_equation'` now does in
+  every characteristic.  Do not thread an `h3` into it, and do not thread an `h2` either.
 
 And one genuine difference: the `n = 2` proof closes `2 • divisor W g = (2 : ℤ) • divisor W g` with
 `two_nsmul` and `two_zsmul`, both of which unfold to `a + a`.  There is no such pair at `3`
@@ -115,8 +117,33 @@ input at `n = 3`, not the pairing.
 ⚠️ **The hypotheses are strictly stronger than `exists_gS_three`'s.**  Everything below carries
 `[IsAlgClosed F]` and `[W.IsElliptic]`, which `exists_gS_three` — stated over an arbitrary field
 with `[IsDedekindDomain W.CoordinateRing]` — does not.  Two separate inputs need the algebraically
-closed base: the surjectivity of `[3]` on points and `#819`'s fibre description.  **Over a general
-field `hprin` is still open at both `n`**, and this file says nothing about it.
+closed base: the surjectivity of `[3]` on points and `#819`'s fibre description.  Over a general
+field `hprin` at `n = 3` is discharged elsewhere and this file says nothing about it.
+
+⚠️ **RETIRED as of `#2216`.**  This block read *"**Over a general field `hprin` is still open at
+`n = 3`**, and this file says nothing about it"* and then *"that clause is narrowed and not retired
+(`#2215`).  It is still true as a statement about `hprin` with **no** rationality hypothesis — which
+is what `#962`'s `n = 3` ledger row asks for, and what remains open"*.
+⚠️ **The narrowed reading is now false too, not merely partial**:
+`exists_nsmul_divisor_eq_divisor_mulByThreeEndo_general`
+(`EllipticCurves.FunctionField.PullbackPrincipalityThreeGeneral`) discharges `hprin` at `n = 3` over
+an arbitrary field with `(2 : F) ≠ 0` and `(3 : F) ≠ 0` and **no** rationality hypothesis, for any
+nonsingular `F`-rational `3`-torsion point.  The half that survives is about *this file*, which
+still says nothing about a general base; the third narrowing is retired in
+`EllipticCurves.FunctionField.PullbackPrincipalityN`'s `## Scope` (`### Retired claims`).
+⚠️ **But `hprin` at `n = 3` over an arbitrary field is no longer entirely absent from the tree**: at
+a rational `E[3]` and a tripling `P` it is
+`exists_nsmul_divisor_eq_divisor_mulByThreeEndo_of_card`
+(`EllipticCurves.FunctionField.PullbackPrincipalityThreeRationalTorsion`), the `n = 3` mirror of the
+middle rung `EllipticCurves.FunctionField.PullbackPrincipalityTwoRationalTorsion` — and that file's
+`Recovery` section derives both headlines below from it, so this file's statements are the `F̄`
+instance of that one and not independent of it.
+
+⚠️ **That clause read *"still open at both `n`"*** until `#2029` discharged the `n = 2` half over an
+arbitrary field with `(2 : F) ≠ 0` (`exists_nsmul_divisor_eq_divisor_mulByTwoEndo_general`,
+`EllipticCurves.FunctionField.PullbackPrincipalityTwoGeneral`).  ⚠️ **Nothing in that discharge
+transfers to `n = 3`**: its tower is built from `Ψ₂Sq`, a cubic, and from the halving quadratic of a
+`2`-torsion point, and `EllipticCurves.Torsion.HalvingGaloisTower` is `n = 2` in every statement.
 
 ⚠️ **Nothing here says `#E[n] = n²` at general `n`.**  `card_torsion_three` is an *input*, it is
 `[3]`-specific, and it does not go through Ward.  Nor does anything here say that `∑ e_p = 9` is a
@@ -268,7 +295,7 @@ theorem exists_nsmul_divisor_eq_divisor_mulByThreeEndo (h2 : (2 : F) ≠ 0) (h3 
     ∃ g₀ : W.FunctionField, g₀ ≠ 0 ∧
       3 • divisor W g₀ = divisor W (mulByThreeEndo h2 h3 f) := by
   classical
-  obtain ⟨P, hP⟩ := exists_nsmul_three_eq h2 (Point.some x y h)
+  obtain ⟨P, hP⟩ := exists_nsmul_three_eq (Point.some x y h)
   obtain ⟨g, hg, hgdiv⟩ :=
     exists_divisor_eq_affinePart_pullbackDivisorThree h2 h3 hP (mem_torsion_iff.mp hS)
   refine ⟨g, hg, ?_⟩

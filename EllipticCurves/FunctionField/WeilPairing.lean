@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 The Elliptic Curves formalisation contributors. All rights reserved.
+Copyright (c) 2026 LANA Project. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: The Elliptic Curves formalisation contributors
+Authors: LANA Project
 -/
 import EllipticCurves.FunctionField.CoordinateRingUnits
 import EllipticCurves.FunctionField.MulByTwoEndomorphism
@@ -133,8 +133,20 @@ law**, so it never needed `#404`'s `ωₙ` — that parenthetical named as a gat
 group-law construction bypasses.  The general-`n` commutation is
 `translateEndo_mulByNEndo_apply_general`
 (`EllipticCurves.FunctionField.TranslationMulByNCommGeneral`), which takes `[n]P = T` as a
-hypothesis exactly as its `n = 2, 3` siblings above do; ⚠️ that file's own docstring records what
-is still missing, namely `[n]`-surjectivity on `E(F̄)` to discharge the relation.
+hypothesis exactly as its `n = 2, 3` siblings above do.  ⚠️ **The clause that used to close this
+sentence is retired too, and it was false in both of its halves** — it read *"that file's own
+docstring records what is still missing, namely `[n]`-surjectivity on `E(F̄)` to discharge the
+relation"*, written here at `c8a25d9` (2026-08-29), by the commit whose own subject is *"twelve
+stale clauses retired"*.  `[n]`-surjectivity on `E(F̄)` is
+`WeierstrassCurve.Affine.nsmul_surjective_of_two_ne_zero`
+(`EllipticCurves.Torsion.TwoTorsionOrder`), at every `n ≠ 0` under `[IsAlgClosed F]`,
+`[W.IsElliptic]` and `(2 : F) ≠ 0`, landed three days later at `3e21ad4`; and that file's
+`## What is *not* here` retired the identical claim at `44844ba`, adding that surjectivity would
+**not** discharge the relation even so, because it produces *some* preimage of `T` while the
+statement is indexed by a **given** affine pair.  ⚠️ **The hypothesis stays for that reason and
+not for an absence.**  ⚠️ A prose pointer and not an `import`: neither
+`EllipticCurves.Torsion.TwoTorsionOrder` nor
+`EllipticCurves.FunctionField.TranslationMulByNCommGeneral` is in this file's import closure.
 
 ## Explicitly out of scope (as issue #419 records)
 
@@ -183,7 +195,16 @@ is still missing, namely `[n]`-surjectivity on `E(F̄)` to discharge the relatio
   (`EllipticCurves.FunctionField.PullbackPrincipalityN`), which discharges `hprin` outright rather
   than assuming it, and non-degeneracy at the same indices is
   `EllipticCurves.FunctionField.WeilPairingNondegenerateN`.  Off `F̄`, `hprin` is the standing gate
-  at every index and `#962` is that gate at `n = 2` and `n = 3`.  ⚠️ **That citation used to read
+  at every index and `#962` is that gate at `n = 3` (discharged as of `#2216`).
+  ⚠️ **That citation read *"`#962` is that gate at `n = 2` and `n = 3`"* until `#2029` discharged
+  `hprin` at `n = 2` over an arbitrary field with `(2 : F) ≠ 0`, and the narrowing is retired once,
+  in `EllipticCurves.FunctionField.PullbackPrincipalityN`'s `## Scope`** (`### Retired claims`); ⚠️
+  ⚠️ **That clause read *"`n = 3` is untouched by that discharge"* until `#2216`**, which
+  discharges `hprin` at `n = 3` over an arbitrary field with `(2 : F) ≠ 0` and `(3 : F) ≠ 0`
+  (`exists_nsmul_divisor_eq_divisor_mulByThreeEndo_general`,
+  `EllipticCurves.FunctionField.PullbackPrincipalityThreeGeneral`), so `#962` is now discharged at
+  **both** of its indices and the third narrowing is retired in the same one place as the first two.
+  ⚠️ **That citation used to read
   *"Off `F̄`, `#962` is the standing gate at a general index"*; it over-reaches the record and is
   retired once, in `EllipticCurves.FunctionField.PullbackPrincipalityN`'s `## Scope`**
   (`### Retired claims`, `#1888`).  `weilPairingTwo` / `weilPairingThree` below are constructed
@@ -285,9 +306,16 @@ Silverman *AEC* III.8, Prop. 8.1(c): if `e_n(S, T) = 1` for every `T ∈ E[n]` t
 
 **`#E[2] = 4` enters at step 4 and nowhere else**, as the right-hand side of Artin's theorem inside
 `finrank_fixedFieldTwo`, whose input is `card_torsionTwoMul` and hence `card_torsion_two` — the
-roots of the `2`-division cubic, which does not go through Ward.  Ward (`#254`/`#258`/`#260`/`#261`)
-gates `#E[n] = n²` at **general** `n` only, i.e. `#242`/`#1490` (⚠️ this used to cite `#251`, which
-is closed).  So at `n = 2` the dependency the
+roots of the `2`-division cubic, which does not go through Ward.  ⚠️ **And the general count is a
+theorem too** — `card_torsion_eq_sq` (`EllipticCurves.Torsion.StructureGeneral`, `#293`) gives
+`#E[n] = n²` at **every** `n` with `(2 : F) ≠ 0` and `(n : F) ≠ 0`, on an elliptic curve over an
+algebraically closed base and with no parity or Ward hypothesis, and its odd half is
+`card_torsion_eq_sq_of_odd` (`EllipticCurves.Torsion.OmegaChordSum`), off the merged Wronskian
+chain.  ⚠️ This passage used to read *"Ward (`#254`/`#258`/`#260`/`#261`) gates `#E[n] = n²` at
+**general** `n` only, i.e. `#242`/`#1490` (this used to cite `#251`, which is closed)"*; `#242`,
+`#1490` and `#293` are all **completed**, and ⚠️ **this file is where the other three sites point**,
+so the tail had to be retired here as well or those pointers would resolve to it.  So at `n = 2`
+the dependency the
 old prose named is *discharged*, and what took its place was `hprin`, i.e. rung 5 (`#418`) — for
 which see `NthRootOfPullback`.  ⚠️ Its own gate used to be the fibre description of `[2]∗`, `#639`
 **rung 9** (`#774`, *not* `#701`, rung 8, which merely counts the fibre).  **Rung 9 is merged**
@@ -454,10 +482,72 @@ conflicted, docstring-only, at a full ROOT rebuild each.  A bullet list is only 
   produced inside its proof.  ⚠️ Its `n = 2` twin is content-free, `(ZMod 2)ˣ` being a
   subsingleton, and it is still **not** the `ℓ`-adic `galoisDetTwo = χ_2`).
 
-⚠️ Over a **general** field `hprin` is still open at both `n`, and that is a different
-statement from any of the above.  ⚠️ It is named here rather than bulleted above **because it does
-not decay**: no slot landing over `F̄` makes it any less open, so it is safe to state as a standing
-claim in a way that a count of assembled slots is not.
+⚠️ Over a **general** field `hprin` is still open **at `n = 3`**, and that is a different
+statement from any of the above.
+
+⚠️ **That sentence read *"still open at both `n`"* until `#2029`**, and it was justified here
+**because it does not decay**: *"no slot landing over `F̄` makes it any less open, so it is safe to
+state as a standing claim in a way that a count of assembled slots is not."*  ⚠️ **The reasoning was
+sound and the claim decayed anyway** — what falsified the `n = 2` half is not a slot over `F̄` but a
+discharge over an arbitrary field, `exists_nsmul_divisor_eq_divisor_mulByTwoEndo_general`
+(`EllipticCurves.FunctionField.PullbackPrincipalityTwoGeneral`, `#2029`), which needs `(2 : F) ≠ 0`
+and nothing else.  **A claim that a gate is open is not a standing claim, however it is argued**;
+`n = 3` is what remains of it.
+
+⚠️ **The same proposition stood in FOURTEEN module blocks, and `### Retired claims` retires it
+once, here.**  That section rules that a clause replicated into many blocks retires once where
+those blocks share its subject — and these fourteen are one proposition about one gate, falsified
+together by one reading, not fourteen propositions about fourteen hypothesis lists.  **Twelve** of
+the fourteen are narrowed in place from *"at both `n`"* to *"at `n = 3`"*:
+`EllipticCurves.FunctionField.WeilPairingAlternatingThreeAlgClosed`,
+`…WeilPairingAlternatingTwo`, `…WeilPairingDivisorSlotBilinear`, `…WeilPairingNondegenerateMu`,
+`…WeilPairingProductRelation`, `…WeilPairingProductRelationMu`,
+`…WeilPairingProductRelationRootIndependent`, `…WeilPairingRootIndependence`,
+`…WeilPairingRootIndependenceAlgClosed`, `…WeilPairingTranslationSlotBilinear`,
+`…WeilPairingTranslationSlotHom` and `…WeilPairingTranslationSlotNondegenerate`.  ⚠️ **One of those
+twelve is not *only* a narrowing and does carry its own quotation**: `…WeilPairingAlternatingTwo`
+takes the same one-word narrowing as the other eleven **and** said in terms that the gate *"is not
+an `n = 3` asymmetry"*, and since `#2029` it is one, so that sentence is reversed as well as
+narrowed and is retired where it sits.  The fourteenth is
+`EllipticCurves.FunctionField.PullbackPrincipalityThree`, also retired where it sits, because its
+clause is about that file's own scope (*"and this file says nothing about it"*) and not about the
+gate.
+
+⚠️ **The population is keyed on *"both `n`"* and not on `` `hprin` ``, because the two are not
+always on one line.**  At `917cf19` the phrase occurs **41** times in **23** files across the
+tree's module and declaration docstrings, counted whitespace-tolerantly because it wraps at two of
+them, and **24** of the 41 carry `` `hprin` `` within **200 characters on either side of it,
+inside the same docstring block**.  **14** of the 24 assert the gate is *open over a general
+field* — the fourteen above.  The other **10** say something this discharge does not touch —
+`hprin` over `F̄`, or the alternating and non-degeneracy fronts over `F̄` — and none of them is
+edited.  ⚠️ **A window that looks only BEFORE the phrase is a different population**: at 200
+characters it finds **18** of the 41 and at 300 it finds **20**, so the residue beside the fourteen
+is **four** or **six** rather than ten.  All three readings contain all fourteen; at this commit's
+head the phrase occurs **34** times in **18** files and they return **15**, **8** and **10**.
+
+⚠️ **Five of the twelve wrap between the two tokens**, so a `grep` requiring `` `hprin` `` and
+*"both `n`"* on one source line returns **seven** of the twelve: it loses
+`…WeilPairingAlternatingTwo` (`:136`/`:137`), `…WeilPairingNondegenerateMu` (`:91`/`:92`),
+`…WeilPairingRootIndependence` (`:76`/`:78`), `…WeilPairingTranslationSlotHom` (`:146`/`:147`) and
+`…WeilPairingTranslationSlotNondegenerate` (`:83`/`:84`), every address at `917cf19`.
+⚠️ **The phrase itself never wraps at any of the twelve**: a `grep` for *"both `n`"* alone finds
+all twelve on one source line, so the wrap that costs anything here is always *between* the two
+tokens and never inside the phrase.  That is why this family is keyed on the phrase and the second
+token is located by character distance.
+
+⚠️ **What the narrowing does NOT re-audit, said rather than skipped.**  Ten of the twelve sit under
+a `## Scope` heading, and **five** of those ten go on to say that the gate is what confines those
+statements to `F̄`.  ⚠️ **Three carry the span *"is what confines these to `F̄`"* word for
+word** — `…WeilPairingDivisorSlotBilinear`, `…WeilPairingProductRelationRootIndependent` and
+`…WeilPairingTranslationSlotBilinear` — and the other two say it in their own words:
+`…WeilPairingNondegenerateMu` has *"what confines all of this to `F̄`"* and
+`…WeilPairingProductRelationMu` has *"is what confines these statements to `F̄`"*.  That is a
+separate claim, about where `[IsAlgClosed F]` enters those files, and it is not re-derived here:
+`…WeilPairingRootIndependenceAlgClosed` and `…WeilPairingAlternatingThreeAlgClosed` both record
+that the closure enters **twice, independently** — once through the discharge and once through
+`exists_equation_nsmul_{two,three}_eq` — so a discharge of `hprin` at `n = 2` over a general field
+does not on its own lift any of those headlines off `F̄`.  ⚠️ **No headline moves in this commit**;
+only the index the gate is open at does.
 
 ⚠️ The `n = 3` chain carries hypotheses in a shape the `n = 2` account never has to draw:
 `finrank_mulByThreeFieldRange` needs `[W.IsElliptic]`, `(2 : F) ≠ 0` and `(3 : F) ≠ 0` but **no**

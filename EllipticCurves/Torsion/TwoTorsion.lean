@@ -1,12 +1,13 @@
 /-
-Copyright (c) 2026 The Elliptic Curves formalisation contributors. All rights reserved.
+Copyright (c) 2026 LANA Project. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: The Elliptic Curves formalisation contributors
+Authors: LANA Project
 -/
 import EllipticCurves.Fixtures
 import EllipticCurves.Torsion.AbelianStructure
 import EllipticCurves.Torsion.DivisionPolynomialEval
 import EllipticCurves.Torsion.Finite
+import EllipticCurves.Torsion.FourNeZero
 import Mathlib.AlgebraicGeometry.EllipticCurve.DivisionPolynomial.Degree
 import Mathlib.FieldTheory.IsAlgClosed.Basic
 
@@ -25,6 +26,13 @@ the `_of_splits` forms below are stated first for exactly that reason: the closu
 for anything else here (see `card_roots_Ψ₂Sq_of_splits`), and a field such as `ℚ` over which a
 *named* curve has split `2`-torsion is enough.  The `Nonvacuity` section at the end certifies both
 conclusions over `ℚ`, with no hypothesis at all, on `y² = x(x + 1)(x + 4)`.
+
+⚠️ **The characteristic hypothesis is necessary and not inherited decoration.**
+`card_torsion_two_ne_four_of_char_two` (`EllipticCurves.Torsion.TwoTorsionCharTwo`, downstream of
+this file) proves `#E[2] ≤ 2` over *every* field of characteristic `2` — the count above is
+**false** there, not merely unproved — so no weakening of `(2 : F) ≠ 0` in
+`card_torsion_two_of_splits` or `card_torsion_two` is available.  ⚠️ A docstring pointer is not
+an import edge.
 
 This is the `n = 2` instance of the structure theorem `E[n] ≅ (ℤ/nℤ)²`
 (Silverman, *AEC*, III.6, Corollary 6.4), and the first actual computation of a torsion group in
@@ -99,11 +107,6 @@ open Polynomial
 open scoped AddSubgroup
 
 namespace WeierstrassCurve.Affine
-
-private lemma four_ne_zero_of_two_ne_zero {F : Type*} [Field F] (h2 : (2 : F) ≠ 0) :
-    (4 : F) ≠ 0 := by
-  rw [show (4 : F) = 2 * 2 by norm_num]
-  exact mul_ne_zero h2 h2
 
 variable {F : Type*} [Field F] {W : Affine F}
 

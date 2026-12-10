@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 The Elliptic Curves formalisation contributors. All rights reserved.
+Copyright (c) 2026 LANA Project. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: The Elliptic Curves formalisation contributors
+Authors: LANA Project
 -/
 import EllipticCurves.Fixtures
 import EllipticCurves.FunctionField.MulByNComposition
@@ -155,18 +155,34 @@ have been made here.
   `μ_m(F)`-valued twins of the first, fourth and fifth, in the shape
   `exists_weilPairingMu_self_eq_one_of_hprin_two`
   (`EllipticCurves.FunctionField.WeilPairingAlternatingBaseChange`) has at `n = 2`.  ⚠️ Their index
-  `m` is arbitrary and **need not equal `n`**: the witness is manufactured from `1 ^ m = 1`, so the
-  statement is the group identity of `μ_m(F)` for whichever `m` the caller packaged the value in,
-  not a claim that `e_n` lands in `μ_m`.
+  `m` carries only the `[NeZero m]` that `weilPairingMu` binds and **need not equal `n`**: the
+  witness is manufactured from `1 ^ m = 1`, so the statement is the group identity of `μ_m(F)` for
+  whichever `m ≠ 0` the caller packaged the value in, not a claim that `e_n` lands in `μ_m`.
 
 ## Imports, measured rather than preferred
 
 `WeilPairingAlternatingMu` costs **3** further project modules in this file's closure
-(`…Mu`, `WeilPairingBilinearMu`, `WeilPairingRootsOfUnity`) and `MulByNComposition` costs **12**
-more, all of which `EllipticCurves.FunctionField.WeilPairingAlternatingConsumerN` already builds.
-Neither cycles — nothing imports this file.  That is why the `μ` forms and the `_of_smooth`
-corollary live here rather than in a sibling module: a split would have bought a smaller closure for
-a file that is a leaf, at the price of separating four statements about one theorem.
+(`…Mu`, `WeilPairingBilinearMu`, `WeilPairingRootsOfUnity`) — exact at `4ad5475`, where this
+paragraph was written, and exact at `ac462ef` — and `MulByNComposition` cost **12** more there,
+all twelve of which `EllipticCurves.FunctionField.WeilPairingAlternatingConsumerN` already builds.
+⚠️ **That second figure is `1` at `ac462ef`**, and nothing about `MulByNComposition` changed: this
+file has since taken `MulByNXCoordFormula`, `Fixtures` and `Torsion.TwoTorsionOrder` as imports,
+and eleven of the twelve ride in on those.  A marginal-cost figure is a function of *the other
+imports*, so it rots when a sibling import is added and the edge it prices is untouched.
+⚠️ **And the clause that used to close this paragraph — *"Neither cycles — nothing imports this
+file … a file that is a leaf"* — was false when it was written**, not merely stale:
+`WeilPairingAlternatingBaseChangeN` already named this file in an `^import` line at `4ad5475`,
+and at `ac462ef` this file's reverse import cone apart from the root aggregator is **4** — that
+module, `WeilPairingAlternatingTwoRational`, `WeilPairingFunctionN` and `WeilPairingPerfectN` — of
+which the first **3** import it directly and `WeilPairingPerfectN` reaches it through
+`WeilPairingFunctionN`.  ⚠️ **Both counts refute the clause and they are different counts**, so
+the sentence says which it is reporting.  The placement argument does not need it and is restated
+without it: the `μ` forms and the `_of_smooth` corollary live here rather than in a sibling module
+because a split would have bought a smaller closure at the price of separating four statements
+about one theorem.
+⚠️ **`leaf` is written in this tree in both directions** — `EllipticCurves.Fixtures` is called one
+for importing nothing, this file was called one for being imported by nothing — so a file that
+means either should say which.
 
 ## ⚠️ `open Classical in`, and why the `[DecidableEq F]` binder is *not* used here
 
@@ -252,24 +268,40 @@ function `f_T` with `div f_T = n(T) − n(O)` and an `n`-th root `g_T` of `[n]�
 `F[W]`) with `τ_T∗ g_T = g_T`, hence `e_n(T, T) = 1`.
 
 This is `exists_weilPairingElt_self_eq_one_of_algClosed_two`
-(`EllipticCurves.FunctionField.WeilPairingAlternatingTwo`) at an arbitrary `n`, with
+(`EllipticCurves.FunctionField.WeilPairingAlternatingTwo`) at every `n ≠ 0`, with
 `[IsAlgClosed F]` traded for the explicit halving point.  ⚠️ `P` is **not** required to be affine
 and no interior multiple `[i]P` or `[i]T` is either — that is what
 `EllipticCurves.FunctionField.TranslationPointEndomorphism` buys, and it is why the `n = 3`
 assembly's auxiliary point `Q` has no analogue in this hypothesis list.
 
 ⚠️ `hprin` is a hypothesis, not a conclusion.  It is `#418`, it is open at this statement's own
-index — an arbitrary `n` over an arbitrary field, where `#962` is that gate at `n = 2` and `n = 3` —
-and it is the last real gate on this front.  ⚠️ **That citation used to be stated at an arbitrary
+index — every `n ≠ 0` over an arbitrary field **except `n = 2` and `n = 3`, where a nonsingular
+`F`-rational `n`-torsion point discharges it, with `(2 : F) ≠ 0` at both numerals and `(3 : F) ≠ 0`
+at the odd one** (`#2029`, `#2216`) — and it is the last real gate on this front.
+⚠️ **That clause read *"where `#962` is that gate at `n = 3`"* until `#2216`**, which discharges
+`hprin` at `n = 3` by `exists_nsmul_divisor_eq_divisor_mulByThreeEndo_general`
+(`EllipticCurves.FunctionField.PullbackPrincipalityThreeGeneral`), so the exception list is two
+numerals wide and `#962` is discharged at both of its indices.
+⚠️ **That clause read *"every `n ≠ 0` over
+an arbitrary field, where `#962` is that gate at `n = 2` and `n = 3`"* until then, and BOTH halves
+went false at once**: the citation's `n = 2` half and the universal around it are each refuted by
+`exists_nsmul_divisor_eq_divisor_mulByTwoEndo_general`
+(`EllipticCurves.FunctionField.PullbackPrincipalityTwoGeneral`), which carries no closure and no
+rationality hypothesis beyond `S` itself being `F`-rational; the narrowing is retired once, in
+`EllipticCurves.FunctionField.PullbackPrincipalityN`'s `## Scope` (`### Retired claims`).
+⚠️ **That clause read *"`n = 3` is untouched by it"* until `#2216`**, and `#962`'s ledger row there
+was unaudited until then; the third narrowing is retired in the same one place as the first two.
+⚠️ **That citation used to be stated at an arbitrary
 `n`; it over-reaches the record and is retired once, in
 `EllipticCurves.FunctionField.PullbackPrincipalityN`'s `## Scope`** (`### Retired claims`,
 `#1888`).  ⚠️ **It is not open uniformly, on either axis, and *"open at general `n`"* unqualified is
 now the wrong reading.**  Over `F̄` `exists_gS_n_of_isAlgClosed`
 (`EllipticCurves.FunctionField.PullbackPrincipalityN`) discharges it at every `n` with `(2 : F) ≠ 0`
-and `((n : ℤ) : F) ≠ 0`; and over an arbitrary field with `(2 : F) ≠ 0`, `n = 2` is better off than
-the rest, since `exists_gS_two_of_card`
+and `((n : ℤ) : F) ≠ 0`; and over an arbitrary field with `(2 : F) ≠ 0`, `n = 2` is not merely
+better off than the rest but **done**: `exists_gS_two_of_card`
 (`EllipticCurves.FunctionField.PullbackPrincipalityTwoRationalTorsion`) discharges it there from
-rational `2`-torsion and a halving. -/
+rational `2`-torsion and a halving, and `exists_nsmul_divisor_eq_divisor_mulByTwoEndo_general`
+(`EllipticCurves.FunctionField.PullbackPrincipalityTwoGeneral`) discharges it from neither. -/
 theorem exists_weilPairingElt_self_eq_one_of_hprin_n {n : ℕ} (hnz : n ≠ 0)
     (hn : Transcendental F (n • genericPoint (W := W)).xCoord)
     (h : W.Nonsingular xT yT) (htors : Point.some xT yT h ∈ W.torsion n)
@@ -311,11 +343,11 @@ The `μ`-valued twin of `exists_weilPairingElt_self_eq_one_of_hprin_n`, and the 
 statement *produces* one rather than taking it; that costs nothing, because the `Elt`-level theorem
 already gives `e_n(T, T) = 1` and `1 ^ m = 1`.
 
-⚠️ **The index `m` is arbitrary and need not equal `n`.**  This is the group identity of `μ_m(F)`
-for whichever `m` the caller has packaged the value in — it is *not* a claim that `e_n` lands in
-`μ_m` for `m ≠ n`.  Both merged `μ`-valued assemblies say the same of themselves, and the reason is
-the same: the root-of-unity witness is manufactured from `1 ^ m = 1`, which knows nothing about
-`n`. -/
+⚠️ **The index `m` carries only the `[NeZero m]` that `weilPairingMu` binds, and need not equal
+`n`.**  This is the group identity of `μ_m(F)` for whichever `m ≠ 0` the caller has packaged the
+value in — it is *not* a claim that `e_n` lands in `μ_m` for `m ≠ n`.  Both merged `μ`-valued
+assemblies say the same of themselves, and the reason is the same: the root-of-unity witness is
+manufactured from `1 ^ m = 1`, which knows nothing about `n`. -/
 theorem exists_weilPairingMu_self_eq_one_of_hprin_n {n : ℕ} (hnz : n ≠ 0)
     (hn : Transcendental F (n • genericPoint (W := W)).xCoord)
     (h : W.Nonsingular xT yT) (htors : Point.some xT yT h ∈ W.torsion n)
@@ -476,7 +508,7 @@ theorem exists_weilPairingElt_self_eq_one_of_hprin_n_of_algClosed [IsAlgClosed F
           (∃ u : W.CoordinateRingˣ, (u : W.CoordinateRing) • g ^ n
             = mulByNEndo n (transcendental_xCoord_nsmul_of_isAlgClosed h2 hnz) f) ∧
           translateEndo h.left g = g ∧ weilPairingElt h.left g = 1 :=
-  let ⟨_, hP⟩ := exists_nsmul_eq_of_smooth h2 hnz hfac (Point.some xT yT h)
+  let ⟨_, hP⟩ := exists_nsmul_eq_of_smooth hnz hfac (Point.some xT yT h)
   exists_weilPairingElt_self_eq_one_of_hprin_n hnz _ h htors hP hprin
 
 open Classical in
@@ -487,7 +519,7 @@ The `μ`-valued twin of `exists_weilPairingElt_self_eq_one_of_hprin_n_of_algClos
 exactly as `exists_weilPairingMu_self_eq_one_of_hprin_n` stands to the core.  Both hypotheses the
 core takes on top of `hprin` are discharged, by the same two lemmas and for the same reasons.
 
-⚠️ As above, `m` is arbitrary and need not equal `n`. -/
+⚠️ As above, `m` carries only `[NeZero m]` and need not equal `n`. -/
 theorem exists_weilPairingMu_self_eq_one_of_hprin_n_of_algClosed [IsAlgClosed F]
     (h2 : (2 : F) ≠ 0) {n : ℕ} (hnz : n ≠ 0) (hfac : ∀ p ∈ n.primeFactors, p = 2 ∨ p = 3)
     (h : W.Nonsingular xT yT) (htors : Point.some xT yT h ∈ W.torsion n)
@@ -504,7 +536,7 @@ theorem exists_weilPairingMu_self_eq_one_of_hprin_n_of_algClosed [IsAlgClosed F]
           (∃ u : W.CoordinateRingˣ, (u : W.CoordinateRing) • g ^ n
             = mulByNEndo n (transcendental_xCoord_nsmul_of_isAlgClosed h2 hnz) f) ∧
           ∃ hpow : weilPairingElt h.left g ^ m = 1, weilPairingMu h.left hpow = 1 :=
-  let ⟨_, hP⟩ := exists_nsmul_eq_of_smooth h2 hnz hfac (Point.some xT yT h)
+  let ⟨_, hP⟩ := exists_nsmul_eq_of_smooth hnz hfac (Point.some xT yT h)
   exists_weilPairingMu_self_eq_one_of_hprin_n hnz _ h htors hP hprin m
 
 
@@ -514,7 +546,12 @@ The two statements above consume `hfac` in exactly one place, `exists_nsmul_eq_o
 `nsmul_surjective_of_two_ne_zero` (`EllipticCurves.Torsion.TwoTorsionOrder`) is the same conclusion
 under the same instances at **every** `n ≠ 0` with `(2 : F) ≠ 0`.  So the two below are the two
 above with `hfac` deleted and **nothing put in its place** — no index condition, no `h3`, no extra
-instance.
+instance.  ⚠️ **The substitution stopped being free on the `h2` axis at `#2253`**: it removed
+`exists_nsmul_eq_of_smooth`'s `(2 : F) ≠ 0` and could not remove
+`nsmul_surjective_of_two_ne_zero`'s, whose own `h2` comes through
+`hasXCoordFormula_of_two_ne_zero` (`#2250`, open).  It costs nothing **here**, because these
+statements bind `h2` for `mulByNEndo` anyway — but at a `3`-smooth index the smooth route is now the
+weaker-hypothesis one.
 
 ⚠️ **This is the only place on this front where the general layer is free.** Everywhere else — the
 nine group-1 statements, the `_of_smooth` corollaries over an arbitrary field — dropping `hfac`
@@ -566,7 +603,7 @@ open Classical in
 `n`-torsion `T`**, with `hprin` the only gate.
 
 The `μ`-valued twin of `exists_weilPairingElt_self_eq_one_of_hprin_n_of_algClosed_of_ne_zero`.
-⚠️ As above, `m` is arbitrary and need not equal `n`. -/
+⚠️ As above, `m` carries only `[NeZero m]` and need not equal `n`. -/
 theorem exists_weilPairingMu_self_eq_one_of_hprin_n_of_algClosed_of_ne_zero [IsAlgClosed F]
     (h2 : (2 : F) ≠ 0) {n : ℕ} (hnz : n ≠ 0)
     (h : W.Nonsingular xT yT) (htors : Point.some xT yT h ∈ W.torsion n)

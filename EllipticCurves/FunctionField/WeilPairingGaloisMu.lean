@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 The Elliptic Curves formalisation contributors. All rights reserved.
+Copyright (c) 2026 LANA Project. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: The Elliptic Curves formalisation contributors
+Authors: LANA Project
 -/
 import EllipticCurves.FunctionField.WeilPairingBilinearMu
 import EllipticCurves.FunctionField.WeilPairingGalois
@@ -65,7 +65,7 @@ directly (`#868`).
 ## Main results
 
 * **`weilPairingMu_galois_of_weilPairingElt`** — the *descent*: it takes the `F(W⁄F)`-level
-  conclusion as a hypothesis and pushes it into `μ_n(F)`, for arbitrary `n` and with nothing about
+  conclusion as a hypothesis and pushes it into `μ_n(F)`, at every `n ≠ 0` and with nothing about
   `divisor g`.  ⚠️ It is stated immediately before the theorem it generalises, and that theorem is
   a one-line application of it (`#868`);
 * `weilPairingMu_galois_of_transport` — the conditional group-level Galois-equivariance
@@ -87,8 +87,8 @@ torsion point should reach for those rather than for `weilPairingMu_galois_of_tr
 `exact weilPairingElt_galois_of_transport σ h₂ htr` replaced by a hypothesis; applying the
 conditional statement would mean re-supplying the rung-5 data the unconditional `F(W⁄F)` theorem
 has already consumed.  ⚠️ **The descent is stated in this file** — it was originally written into
-`…WeilPairingGaloisRoot` alongside its first consumer, which duplicated the proof body across an
-import edge, and `#868` moved it here next to the theorem it generalises.
+`…WeilPairingGaloisRoot` alongside its first consumer, which duplicated the proof body across
+an import edge, and `#868` moved it here next to the theorem it generalises.
 
 Non-degeneracy stays out, and it is **not** Ward-gated — `WeilPairing`'s scope section is the
 canonical account of what it consumes (#769).
@@ -114,7 +114,7 @@ open Classical in
 `weilPairingMu_galois_of_transport` below is this lemma applied to
 `weilPairingElt_galois_of_transport` (`#456`) and nothing else, so the transport datum `htr` — and
 with it every rung-5 input behind it — collapses here to the single conclusion `hgal` it was only
-ever used to produce.  Arbitrary `n`, no `[IsAlgClosed F]`, no torsion hypothesis, nothing about
+ever used to produce.  Every `n ≠ 0`, no `[IsAlgClosed F]`, no torsion hypothesis, nothing about
 `divisor g`.
 
 ⚠️ **The recipe** (`#868`): when a `μ_n(F)` theorem's proof ends in a single
