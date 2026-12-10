@@ -1,7 +1,10 @@
 # Elliptic curves
 
 A [Lean 4](https://leanprover.github.io/) formalisation project on the arithmetic
-of elliptic curves, built on top of [Mathlib](https://github.com/leanprover-community/mathlib4).
+of elliptic curves, built on top of [Mathlib](https://github.com/leanprover-community/mathlib4)
+(Lean `v4.32.0`, Mathlib `v4.32.0`; no other dependencies).
+
+License: Apache 2.0 (see LICENSE)
 
 ## Scope
 
@@ -17,424 +20,101 @@ The two headline targets are:
 * The **Néron–Ogg–Shafarevich criterion**: an elliptic curve has good reduction
   if and only if its Tate module is unramified.
 
-Neither is finished, and neither is untouched. The *good ⇒ unramified* direction of
-Néron–Ogg–Shafarevich is proved, in the form stated for an abstract complete DVR
-(`Reduction/NeronOggShafarevich.lean`); the converse, and the classical local-field
+Neither is finished. The *good ⇒ unramified* direction of Néron–Ogg–Shafarevich is
+proved for an abstract complete DVR; the converse, and the classical local-field
 packaging in which inertia is realised inside `Gal(Kᵘʳ/K)`, are open. For semi-stable
 reduction, the reduction-type trichotomy, the `j`-invariant criteria and the
 potential-good / potential-multiplicative dichotomy are in place (`Reduction/`), but
-the theorem itself is not yet assembled.
+the theorem itself is not assembled.
+
+### Status
+
+Measured at `edcab20` (2026-10-07). The library is **`sorry`-free and axiom-free**:
+`git grep -nw sorry -- '*.lean'` finds the word only in prose (*"sorry-free"* and the
+like), never as a tactic, and no `axiom` declaration exists. `EllipticCurves.lean` imports
+all 480 modules under `EllipticCurves/`, so `lake build` checks every one. Everything below
+is therefore **proved under the hypotheses in its signature**; the hypotheses, not a
+missing proof, are what "conditional" means on this page. The recurring ones are an
+algebraically closed base field `F` and `(2 : F) ≠ 0`.
 
 ### What is formalised
 
-The following are developed here, each in the directory named. This list is a
-description of the tree, not a completeness claim: most of these are established
-under hypotheses that are stated in the relevant module docstrings, and several
-hold at small or restricted indices rather than in general.
+The main results, by directory. Names are unqualified; all live in the
+`WeierstrassCurve` or `WeierstrassCurve.Affine` namespace (some Tate-module results in
+`WeierstrassCurve.Affine.tateModule`).
 
-⚠️ **The disclaimer covers what this list omits; it does not cover the restrictions it
-states.** A clause here saying a result holds *only* at some indices, or is *currently*
-proved on some range, is a claim about the tree that the tree can falsify — and this
-section is outside `## Docstring conventions` below, so no register, census or recogniser
-on this page reads it. The only instrument is someone re-reading the tree. Of the three
-bullets below that state an index range, all three had been superseded four to six days
-before anyone re-read them. ⚠️ Repairing it produced three more: its first draft, written while
-hunting exactly this axis, still stated three reach clauses without the `(2 : F) ≠ 0` that every
-declaration behind them binds; its second stated a universal negative — the identification
-`det ρ_{E,n} = χₙ` at `n = 3` *only* — that the tree falsifies at `n = 2`; its third read the
-absence of `[IsAlgClosed F]` from six signatures as a saving when for one of them it is a trade.
-All three were caught by a reviewer opening each cited signature at source, and by nothing else.
-
-* **Reduction over a discrete valuation ring** (`Reduction/`) — the reduction map on
-  points and its additivity, the kernel of reduction `E₁(K)` and its identification
-  with the formal group `Ê(𝔪)`, injectivity on prime-to-`p` torsion, the reduction-type
-  trichotomy and the `j`-invariant criteria, base change to a DVR extension, and the
-  good ⇒ unramified direction of Néron–Ogg–Shafarevich.
-* **The function field `F(W)`, its places and its divisors** (`FunctionField/`) — the
-  affine coordinate ring and its normality, divisors and orders of vanishing, the
-  degree-zero theorem and the class group, the places of the projective curve, and the
-  multiplication-by-`n` and translation-by-a-point pullbacks.
-* **The Weil pairing** `eₙ : E[n] × E[n] → μₙ` (`FunctionField/WeilPairing*.lean`) —
-  the divisor-theoretic engine that turns a *principal* `n`-th-root divisor into an
-  `n`-th root of the pulled-back function is stated at a general `n`
-  (`NthRootOfPullback.lean`); principality is not a consequence of `n`-divisibility —
-  that gap is exactly what the pairing measures — and it is principality, not the index,
-  that this front is still parametrised by. **Taking principality as a hypothesis**, the
-  root `g_S` (`NthRootOfPullbackN.lean`) and four of the things that follow from it are
-  proved at every `n` prime to the characteristic over a field of characteristic other than
-  `2`: the pairing as a homomorphism `E[n] → μₙ(F)`, its bilinearity in each of the two
-  slots, the alternating property, and Galois equivariance. ⚠️ The field is *not* required to
-  be algebraically closed — none of the six declarations behind that list carries
-  `[IsAlgClosed F]` — but on one of the four items that is a **trade** and not a saving. The
-  alternating property takes, on top of principality, an explicit halving point `P` with
-  `[n]P = T` (`WeilPairingAlternatingAssemblyN.lean`, whose module docstring records that
-  `[IsAlgClosed F]` reaches this front by two independent routes, `hprin` and the halving
-  point, and which discharges the second one over `F̄`); no other declaration behind the list
-  takes one. ⚠️ Closure buys a wider index range there as well: over `F̄` the alternating
-  property is proved at every `n ≠ 0`, `n` divisible by the characteristic included, and the
-  index condition stated above is the arbitrary-field one.
-  Antisymmetry has both layers and only the second of them is new. The **engine** is stated at
-  every `n ≠ 0` (`WeilPairingAntisymmetric.lean`) and takes the alternating property at the three
-  points `S`, `T` and `R = S ⊕ T` as hypotheses rather than principality — that is precisely what
-  makes it index-free, and `#2266` left it untouched on purpose. What the tree did not carry until
-  `#2266` is the **instantiation** at a general index, which *produces* those three hypotheses
-  instead of assuming them (`WeilPairingProductRelationHprinN.lean`). Taking principality, that is
-  `exists_weilPairingElt_mul_swap_eq_one_of_hprin_n` and `exists_weilPairingElt_eq_inv_of_hprin_n`
-  over an arbitrary field, gated on `hprin` and on a halving point at `S` and at `T` — ⚠️ **two
-  halving points and not three**: `R`'s `n`-torsion and `R`'s halving are both derived,
-  `W.torsion n` being a subgroup and `P_S + P_T` halving `R`. Over `F̄` both gates are discharged
-  and nothing is left — `exists_weilPairingElt_mul_swap_eq_one_n_of_isAlgClosed` and
-  `exists_weilPairingElt_eq_inv_n_of_isAlgClosed` bind `[IsAlgClosed F]`, `(2 : F) ≠ 0` and
-  `((n : ℤ) : F) ≠ 0` and nothing else. ⚠️ Not even `n ≠ 0`, which the index condition implies:
-  it is the sharper of the two and binding both would be redundant.
-  **Index compatibility is proved over `F̄`** (`WeilPairingIndexCompatibilityN.lean`), the item of
-  `#244`'s list that `#2317` filed as carrying no declaration at all:
-  `e_{n·n'}(S, T) = e_n(S, [n']T)` for `S ∈ E[n] ≤ E[n·n']` and `T ∈ E[n·n']`. It binds
-  `[IsAlgClosed F]`, `(2 : F) ≠ 0` and the index condition at each of the two factors and at their
-  product — ⚠️ the last of those is **derivable** from the other two
-  (`intCast_natCast_mul_ne_zero`) and is bound only so that a caller can rewrite with the proof it
-  already holds — and ⚠️ **no principality**, `weilPairingEltN` having consumed that already.
-  ⚠️ **The `[n']` sits on the translation point in both conventions and only its POSITION moves** —
-  his first slot, this tree's second — because he writes the translation point first and the divisor
-  point second while `weilPairingEltN` is the transpose. ⇒ **the identity his (e) asserts is this
-  tree's `weilPairingEltN_mul_index_nsmul_right`**, the direct form. What
-  `weilPairingEltN_mul_index_nsmul_left` transcribes is the WRITTEN SHAPE of his `e_n([n']P, Q)`,
-  cofactor on the left, which in this tree's slots puts it on the DIVISOR point — a second identity,
-  got from the direct form and `weilPairingEltN_swap` at **both** indices rather than a second
-  argument.
-  ⚠️⚠️ **The `μ`-group-valued form is deliberately absent**: `rootsOfUnity n F` and
-  `rootsOfUnity (n·n') F` are different groups, so an equation between the two `weilPairingN`
-  values does not typecheck at all; `coe_weilPairingN_mul_index_nsmul_right` states it between the
-  two elements of `F` those two name, which is everything the inclusion `μₙ ↪ μ_{n·n'}` would have
-  been for. ⚠️ With it, **every property `#244`'s description lists carries a declaration**, and
-  what this front is still parametrised by is `hprin` and not the index — which is what the opening
-  of this bullet says.
-  **Principality itself is discharged at every `n` prime to the characteristic over an
-  algebraically closed field** of characteristic other than `2` (`PullbackPrincipalityN.lean`),
-  with nothing beyond that setting and a nonsingular affine `n`-torsion point; the two numeral
-  files (`PullbackPrincipalityTwo.lean`, `PullbackPrincipalityThree.lean`) are still on `main`
-  and their headlines come back out of the general one verbatim. Off `F̄` **five** files discharge
-  it, over an arbitrary field with `(2 : F) ≠ 0` — and, wherever the index carries a condition of
-  its own, that one beside it: `(3 : F) ≠ 0` in `…ThreeRationalTorsion` and `…ThreeGeneral`,
-  `((n : ℤ) : F) ≠ 0` in `…NRationalTorsionHprin`, and nothing beyond the `(2 : F) ≠ 0` itself at
-  `n = 2`.
-  ⚠️ **That clause read *"Off `F̄` **four** files discharge it, **two at each of `n = 2` and
-  `n = 3`**"* until `#2293`** (`88a5e00`, `#2216` item 4), and the universal is what went:
-  `PullbackPrincipalityNRationalTorsionHprin.lean` discharges `hprin` at **a general `n`**, so no
-  per-index partition of the five exists and
-  correcting `four` to `five` alone would have left a clause that is false **of the list** rather
-  than of every member: it reads as a partition, and the new member lies in neither part while the
-  ones at a numeral index lie in theirs.
-  ⚠️ **`### Reach clauses`' test returns `false` and not `merely partial` on it** — *"two at each
-  of `n = 2` and `n = 3`"* is a universal over the list and the new member satisfies neither
-  disjunct — so `### Retired claims` binds and the wording is quoted above rather than deleted.
-  Of the five, those at a numeral index:
-  `PullbackPrincipalityTwoRationalTorsion.lean` from rational `2`-torsion and a halving —
-  hypotheses, not setting — and `PullbackPrincipalityTwoGeneral.lean` from neither of those, for
-  any nonsingular `F`-rational `2`-torsion point, by buying both hypotheses over the Galois
-  closure of the halving tower and paying them back by Hilbert 90; and their two `n = 3` mirrors,
-  `PullbackPrincipalityThreeRationalTorsion.lean` from a rational `E[3]` and a tripling and
-  `PullbackPrincipalityThreeGeneral.lean` from neither of those, by the same buy-and-descend route
-  over the Galois closure of the tripling tower. ⚠️ **And the fifth is at no numeral at all**:
-  `PullbackPrincipalityNRationalTorsionHprin.lean` states `exists_gS_n_of_card` and
-  `exists_nsmul_divisor_eq_divisor_mulByNEndo_of_card` at **every** `n` with `(2 : F) ≠ 0` and
-  `((n : ℤ) : F) ≠ 0`, from a rational `E[n]` and a point `P` with `[n]P = S` — the same two
-  hypotheses the `n = 2` file takes, at a general index, and with `hsep` discharged internally
-  from the count.  `hprin` is the standing gate elsewhere; `#962` is that gate at `n = 2` and
-  `n = 3` and is now discharged at both, and at a general `n` under the two hypotheses the
-  `…General` route would still have to buy back.
-  ⚠️ That passage read *"the one file that discharges it is
-  `PullbackPrincipalityTwoRationalTorsion.lean`"* and *"`#962` is that gate at `n = 2` and
-  `n = 3`"* until `#2029` landed, and both are false rather than short.
-  ⚠️ **It then read *"Off `F̄` **two** files discharge it, both at `n = 2`"* and *"`#962` is that
-  gate at `n = 3`"* until `#2216`**, and the count was already short before `#2216` touched it:
-  `PullbackPrincipalityThreeRationalTorsion.lean` landed at `a232601` and discharges `hprin` at
-  `n = 3` off `F̄` under two rationality facts, so the live count was **three** and the
-  *"both at `n = 2`"* universal was false with it. ⚠️ **A count of files that discharge a gate is
-  falsified by a landing this section does not name**, which is the shape
-  `### Import-closure figures` rules on for a closure count — so the seed is published with it:
-  the `EllipticCurves/FunctionField/PullbackPrincipality*.lean` modules, **ten** at this head,
-  scored on whether their **public** `exists_nsmul_divisor_eq_divisor_mulBy*Endo*` and `exists_gS_*`
-  headlines bind `[IsAlgClosed F]` in their elaborated types. ⚠️ **The word `public` is load-bearing
-  in that seed**: six `private` `Recovery` copies — two in
-  `PullbackPrincipalityTwoRationalTorsion.lean`, two in
-  `PullbackPrincipalityThreeRationalTorsion.lean` and two in
-  `PullbackPrincipalityNRationalTorsionHprin.lean` — match the name patterns and sit under a
-  `variable [IsAlgClosed F]`, so the seed run without it returns **26** rather than **20** and puts
-  three of the *"do not"* files on the wrong side of the split. **Six** do not —
-  `…TwoRationalTorsion`, `…TwoGeneral`, `…ThreeRationalTorsion`, `…ThreeGeneral`,
-  `…NRationalTorsionHprin` and `…NGeneral`, the six named above — and **three** do: `…N`, `…Two`
-  and `…Three`.
-  ⚠️ **That clause read *"**Four** do not — the four named above — and **three** do"* until
-  `#2293`** (`88a5e00`, `#2216` item 4): *"the four named above"* is a pointer into a list this
-  commit lengthens to five, and a pointer whose target grows is why the members are named here
-  rather than counted.
-  ⚠️ **That count was `five` until `…NGeneral` landed, and this is a qualification in place
-  rather than a third marked quotation.** Run `### Reach clauses`' *"false or merely partial"* in
-  the form `### Retired claims` prescribes — **what could move this numeral** — and only the
-  population growing under it can: all five that were named are still on the *"do not"* side, so
-  growth left the count **short**, and short is partial. ⚠️ **The two retirements above answer
-  differently, and the two defects they answer are the ones the present wording was rewritten to
-  remove**: *"the four named above"* is a **pointer**, which can point at a five-member list and
-  say four, and *"the other five files carry **two** apiece"* is a **universal over the unnamed
-  remainder**, which one file carrying zero falsifies. **Naming the members and counting instead
-  of quantifying over them is why this is a one-word repair rather than a third retirement.**
-  ⚠️ **The landing that moved it is named here, which is what the sentence opening this seed
-  demands of the paragraph carrying it**: `…NGeneral` arrived with `8e55647` (`#2295`, rung 3 of
-  the general-`n` ladder) and brought `exists_nsmul_divisor_eq_divisor_mulByNEndo_of_galois` and
-  `exists_gS_n_of_galois`, neither of which binds `[IsAlgClosed F]`, so it joins the *"do not"*
-  side and carries two apiece. ⚠️⚠️ **`8e55647` is the commit IMMEDIATELY AFTER `3f9e323`, the
-  landing that wrote `nine`, and it is one hour and fifty-five minutes later** — 20:47:43Z against
-  22:42:24Z — so this seed's own count was falsified by the next commit in the graph, and then
-  stood wrong across a README-touching landing that did not name it. The landed values are **7**
-  at `0094b84`, **9** at `3f9e323` and **10** at `8e55647` and at this head. ⚠️ **It is NOT
-  re-keyed to a sha, deliberately, because a key would have rotted at the same rate**: what makes
-  the cell cheap is the seed printed beside it, which is one `git grep`. **Re-run the seed rather
-  than carrying the numeral.**
-  ⚠️ **Six plus three is nine and the seed returns ten files, which is not an arithmetic slip**:
-  `PullbackPrincipalityNRationalTorsion.lean` carries **zero** headlines matching the patterns —
-  it is the Galois scaffolding of the general-`n` rung and states no `hprin` headline at all — so
-  the split does not classify it and no clause here should pretend it does.
-  ⚠️ **The scoring is per FILE and the headline counts are not uniform, so no "each" clause belongs
-  here**: of the **20** headlines the seed returns, `…N` carries **three** (`…mulByNEndo`,
-  `exists_gS_n_of_isAlgClosed` and `exists_gS_of_ne_zero_of_isAlgClosed`) and `…ThreeGeneral`
-  carries **three**, seven files carry **two** apiece and `…NRationalTorsion` carries **none**.
-  ⚠️ **That last clause read *"while the other five files carry **two** apiece"* until `#2293`**
-  (`2e323c9`, `#2216` item 5): it was exact of the seven and is false of the nine, because the
-  ninth carries **zero** rather than two. ⚠️ **The two retirements on this paragraph are one
-  README-touching commit apart in the same issue and are quoted separately** — `88a5e00` and
-  `2e323c9` are adjacent among the commits that touch this file and **four** apart in the commit
-  graph — because each is a universal over
-  its own list and one quotation would leave the other list with no account of why its sentence
-  changed — `### Retired claims`' *"once per block otherwise"* test, applied to two clauses in
-  one block. ⚠️ That clause read *"`…N`, `…Two` and `…Three`, **two headlines
-  each**"* until this commit and was false at `…N` by one: the headline it missed is
-  `exists_gS_of_ne_zero_of_isAlgClosed`, the general-`n` root over `F̄`. ⚠️ **Keyed to `e5aca61`,
-  `git grep` finds that name 17 times in 5 files** — **5** in
-  `EllipticCurves/FunctionField/PullbackPrincipalityN.lean` (its declaration, three prose mentions
-  and one use), **5** each in `WeilPairingFunctionN.lean` and `WeilPairingNondegenerateN.lean`,
-  **1** in `NthRootOfPullbackN.lean`, and **one** in this file — in `### Reach clauses`, under the
-  `PullbackPrincipalityN` bullet. ⚠️ **This paragraph's own two mentions of it are this commit's own
-  text and are not in that 17.** ⚠️ **A per-file
-  universal published beside a per-file seed is falsified by the seed itself**, and the repair is to
-  drop the universal rather than to correct its numeral, since the numeral differs by file.
-  ⚠️ **`n = 3` was untouched by `#2029`** and `#962`'s ledger row there was unaudited until `#2216`;
-  the third narrowing is retired in the same one place as the first two.
-  ⚠️ The citation also used to read *"`#962` is the
-  standing gate elsewhere"*, which over-reaches the record; `### Gate-discharge claims` below rules
-  why, and the retirement is in `EllipticCurves.FunctionField.PullbackPrincipalityN`'s `## Scope`
-  (`#1888`).
-  **Non-degeneracy is stated at every `n` prime to the
-  characteristic over an algebraically closed field** of characteristic other than `2`
-  (`WeilPairingNondegenerateN.lean`), as an inequation in `F(W)` and in `μ_n(F)` alike, with
-  nothing beyond that setting and a nonsingular affine `n`-torsion point; the two numeral files
-  (`WeilPairingNondegenerateTwo.lean`, `WeilPairingNondegenerateThree.lean`) and the `μ_n(F)`
-  file (`WeilPairingNondegenerateMu.lean`) are still on `main` and their headlines come back out
-  of the general one verbatim. **Perfectness is stated at every `n` with `(2 : F) ≠ 0` and
-  `((n : ℤ) : F) ≠ 0` over an algebraically closed field** (`WeilPairingPerfectN.lean`) — as a
-  bijection onto the dual group, as an `≃*`, as the `∃!` reading a consumer quotes, and as
-  `#E[n]^∨ = n²`; the numeral statements at `n = 2` and `n = 3` (`WeilPairingPerfect.lean`) are
-  still on `main` and ⚠️ they are **not** corollaries of it, `weilPairingTwoHom` and
-  `weilPairingNHom` being different constructions. **The identification of `det ρ_{E,n}` with the
-  cyclotomic character `χₙ` is stated in coordinates at every `n` with `(2 : F) ≠ 0` and
-  `((n : ℤ) : F) ≠ 0` over an algebraically closed field** (`WeilPairingDeterminantN.lean`) — as the
-  congruence `a·d − b·c ≡ χₙ(σ) (mod n)` on the matrix of `σ` in a **primitive** pairing pair, and
-  as the same with the matrix produced, so nothing is left assumed about `σ`; the numeral statements
-  at `n = 2` and `n = 3` (`WeilPairingDeterminant.lean`, whose own docstring argues that the
-  `n = 2` case is a genuine constraint on four integers and not an empty mirror, `χ₂ ≡ 1`
-  notwithstanding) are still on `main` and their headlines come back out of the general one
-  verbatim. ⚠️ **The general file's hypothesis is not the numeral files'**: they ask
-  `eₙ(P, T) ≠ 1`, which off a prime index does not bound the order of the value, and the general
-  file carries a compiled `μ₄` witness for why — so the widening changes the hypothesis and is not
-  a pure transcription. **Bundled as an identity of monoid homomorphisms
-  `galoisDetMod n = χₙ`, and as `det ∘ ρ_{E,n} = χₙ` for the matrix representation, it is stated at
-  every `n` with `(2 : F) ≠ 0` and `((n : ℤ) : F) ≠ 0` over an algebraically closed field**
-  (`WeilPairingDeterminantCharacterN.lean`, `MatrixRepDeterminantCharacterN.lean`) — with the pair
-  discharged rather than assumed, so that no pair, no matrix and no basis is quantified in either
-  headline, and with **no `1 < n`**, so that `n = 1` and `n = 2` are subsumed rather than excluded;
-  the numeral files (`WeilPairingDeterminantCharacter.lean`, `MatrixRepDeterminantCharacter.lean`)
-  are still on `main` and both headlines come back out of the general one verbatim.
-  **And the ℓ-adic form `det ρ_{E,ℓ} = χ_ℓ` — an identity of characters `G → ℤ_ℓˣ`, not of
-  characters into a finite group — is stated at every prime `ℓ` with `(2 : F) ≠ 0` and
-  `(ℓ : F) ≠ 0` over an algebraically closed field** (`TateDeterminantCyclotomic.lean`), together
-  with its `ℓ = 2` instance under the name `galoisDetTwo_eq_galoisCyclotomicChar`. ⚠️ **This is a
-  strictly different statement from the mod-`n` one and neither implies the other on its own**: at
-  `n = 2` the mod-`n` identity is content-free because `(ℤ/2)ˣ` is trivial, while `ℤ_2ˣ` is
-  infinite. What crosses between them is the level map — `TateModule/PrimaryDeterminantLevel.lean`
-  proves that `det ρ_{E,ℓ}` read modulo `ℓᵏ` is `det ρ_{E,ℓᵏ}`, and that file mentions no pairing
-  and no cyclotomic character at all; the ℓ-adic identity is that, the mod-`n` identity consumed at
-  every index `ℓᵏ`, and `χ_ℓ`'s own level compatibility, glued by `ℤ_ℓ` being the inverse limit of
-  the `ℤ/ℓᵏ`. ⚠️ **Several module docstrings said this identification was not proved in this
-  development** — the retirement is recorded once, at `galoisDet` in
-  `TateModule/PrimaryDeterminant.lean`, which is where the clause's subject is defined, where the
-  roster of every block that carried it lives, and where all of them now point. ⚠️ **Some of those
-  blocks said it flat**, with no file, field or index qualifier, and so were invisible to a
-  recogniser keyed to *"not proved **here**"* and to *"and is untouched"*; the roster separates
-  them, because a clause whose *reason* is false cannot be retired by endorsing its reason, and it
-  is the only page that counts them, being the only one that prints them.
-  ⚠️ **The general files' route to the basis is not the numeral files'**:
-  `LinearMap.injective_iff_surjective_of_finrank_eq_finrank` is stated over a `DivisionRing` and
-  `ZMod n` is one only at a prime `n`, so injectivity of the coordinate map is proved from the
-  independence lemma rather than deduced from the rank — which is also why the `1 < n` that the
-  rank statement carries is absent.
-  ⚠️ **Retired, and it is the conjunct the paragraph below deliberately kept.** This bullet read
-  *"Bundled as an identity of monoid homomorphisms `galoisDetMod 3 = χ₃` it is stated at `n = 3`
-  only"* from `7ba33ed` (2026-09-30, `#2281`, PR #873) — the commit that retired the coordinate
-  conjunct and wrote this one in its place, which is the retirement recorded immediately below —
-  until this commit, and this commit is what falsified it:
-  `WeilPairingDeterminantCharacterN.lean` states `galoisDetMod_n_eq_galoisModularCyclotomicChar`
-  and `MatrixRepDeterminantCharacterN.lean` states
-  `det_comp_galoisRepModMatrix_n_eq_galoisModularCyclotomicChar`, both over `F̄` at every `n` with
-  `(2 : F) ≠ 0` and `((n : ℤ) : F) ≠ 0`, so *only* does not survive. ⚠️ It goes the same way as the
-  clauses below it and for the same reason — *only* is a universal negative, so `### Reach clauses`'
-  *"false or merely partial"* test returns **false** and it cannot be completed by adding a
-  condition. ⚠️ **This one retires the whole sentence and not a conjunct**, unlike the four below:
-  every half of it is falsified, there being nothing left in it that is still `n = 3` only.
-  ⚠️ **Its entry and its retirement are measured and neither is a defect.**
-  `git log -S"Bundled as an identity of monoid homomorphisms" -- README.md` returns **exactly one**
-  commit, `7ba33ed`, which is also the base this retirement is cut against — so the clause was
-  written by `#2281` and falsified by `#2282`, the two halves of one front, and `#2281` wrote it
-  true of the tree it left behind. ⚠️ No claim is made here about how it ranks against the other
-  clauses in this list for length of life; that would be a universal over the section's whole
-  history and it has not been measured. ⚠️ **Nor is any distance claimed**: how many commits
-  separate the two is a fact about whatever else lands between them, so it is not stated here.
-  ⚠️ **Retired, and it is the conjunct the two paragraphs below deliberately kept.** This bullet
-  read *"The identification of `det ρ_{E,n}` with the cyclotomic character `χₙ` is stated at
-  `n = 2` and `n = 3` only"* from `c052dd9` (2026-09-22, `#2031`, PR #793) — the commit that
-  retired perfectness and split this clause out of it, the sentence having entered at `2947444`
-  (2026-09-06, `#1802`, PR #711) as half of the perfectness clause — until this commit, and this
-  commit is what falsified it: `WeilPairingDeterminantN.lean` states
-  `galoisModularCyclotomicChar_n_eq_det` and `exists_smul_eq_zsmul_add_zsmul_and_det_n_eq` over `F̄`
-  at every `n` with `(2 : F) ≠ 0` and `((n : ℤ) : F) ≠ 0`, so *only* does not survive. ⚠️ It goes
-  the same way as the four clauses around it and for the same reason — *only* is a universal
-  negative, so `### Reach clauses`' *"false or merely partial"* test returns **false** and it cannot
-  be completed by adding a condition. ⚠️ **The bundled half was true and is kept live above, so this
-  retires a conjunct and not the sentence**: `galoisDetMod_three_eq_galoisModularCyclotomicChar`
-  (`WeilPairingDeterminantCharacter.lean`) and
-  `det_comp_galoisRepModMatrix_three_eq_galoisModularCyclotomicChar`
-  (`MatrixRepDeterminantCharacter.lean`) are still stated at `n = 3` alone and nothing here touches
-  them — the general-`n` file supplies the coordinate identification, and the bundling additionally
-  needs `E[n]` presented as a free `ZMod n`-module, which is `DeterminantModGeneral.lean`'s half and
-  is composed with this one nowhere. ⚠️ **That half has since gone the same way and the two lives
-  ended at different commits, so they are recorded separately** — the retirement is the paragraph
-  immediately above. **Do not read *"is kept live above"* as current**:
-  it is dated to `7ba33ed`, and what is above now is the general-`n` reading. ⚠️ **The
-  `DeterminantModGeneral.lean` clause in this sentence is dated too and was never a placement
-  ruling**: `WeilPairingDeterminantCharacterN.lean` does the bundling without importing that file,
-  exhibiting the free `ZMod n`-module structure itself through the pairing basis, and its module
-  docstring measures the two import closures. ⚠️ **And `DeterminantModGeneral.lean`'s own
-  `## What is NOT here` bullet on `det ρ_{E,n} = χ_n` is NOT retired**, for the reason the three
-  non-degeneracy docstrings were not: it is a claim about *its own file's* reach, which stays true
-  of it, so `### Reach clauses`' test returns **partial** there and it takes a pointer in place.
-  ⚠️ **Retired, and a sibling of the `g_S` and principality clauses below.** This bullet read
-  *"Non-degeneracy and perfectness are stated at `n = 2` and `n = 3` only"* from `2947444`
-  (2026-09-06, `#1802`, PR #711) until this commit, and this commit is what falsified it:
-  `WeilPairingNondegenerateN.lean` states Silverman III.8.1(c) over `F̄` at every `n` with
-  `(2 : F) ≠ 0` and `((n : ℤ) : F) ≠ 0`, so *only* does not survive. ⚠️ It goes the same way as
-  those two and for the same reason — *only* is a universal negative and closes the
-  list, so `### Reach clauses`' *"false or merely partial"* test returns **false** and it cannot
-  be completed by adding a condition. ⚠️ **The perfectness half was true and is kept live above,
-  so this retires a conjunct and not the sentence**: `bijective_weilPairingTwoHom` and
-  `bijective_weilPairingThreeHom` (`WeilPairingPerfect.lean`) are still stated at those two
-  indices and nothing here touches them — the general-`n` file supplies non-degeneracy in one
-  slot, which is what Silverman III.8.1(c) asserts, and perfectness runs off the two-slot
-  `ker_weilPairing{Two,Three}Hom` instead. ⚠️ **That half has since gone the same way, and the two
-  lives ended at different commits, so they are recorded separately** (`#2116`): the sentence
-  above is a true account of the non-degeneracy retirement and of the state at the commit that
-  made it, and the perfectness conjunct it kept live is retired in the paragraph immediately
-  below. **Do not read *"is kept live above"* as current** — it is dated to that commit, and what
-  is above now is the general-`n` reading.
-  ⚠️ **Retired, and it is the conjunct the clause above deliberately kept.** This bullet read
-  *"Perfectness is stated at `n = 2` and `n = 3` only, and so is the identification of
-  `det ρ_{E,n}` with the cyclotomic character `χₙ`"* from the non-degeneracy retirement until
-  this commit, and this commit is what falsified it: `WeilPairingPerfectN.lean` states
-  `bijective_weilPairingNHom`, `weilPairingNEquiv`, `existsUnique_weilPairingNHom_eq` and
-  `natCard_monoidHom_torsionN` over `F̄` at every `n` with `(2 : F) ≠ 0` and `((n : ℤ) : F) ≠ 0`,
-  so *only* does not survive. ⚠️ It goes the same way as the three clauses around it and for the
-  same reason — *only* is a universal negative, so `### Reach clauses`' *"false or merely
-  partial"* test returns **false** and it cannot be completed by adding a condition.
-  ⚠️ **The `det ρ_{E,n}` half is untouched by this work and is kept live above**, exactly as the
-  non-degeneracy retirement kept perfectness live when it went the other way: `galoisDetMod 3 = χ₃`
-  is still `n = 3` only and `WeilPairingDeterminant.lean` is still both indices, so this retires a
-  conjunct and not the sentence. ⚠️ **Both of the things this sentence keeps live have since gone,
-  and at different commits: the `det ρ_{E,n}` clause it points *above* at was retired at `7ba33ed`,
-  and `galoisDetMod 3 = χ₃` stopped being `n = 3` only at this commit** — those two retirements are
-  the second and the first paragraph of this list. ⚠️ *"`WeilPairingDeterminant.lean` is still both
-  indices"* is the one clause here that is **still true today**, the numeral file being untouched by
-  either widening. **Do not read *"is kept live above"* as current**; it is dated to the commit that
-  wrote it. ⚠️ **And `WeilPairingPerfect.lean`'s own
-  `General n` bullet is
-  NOT retired**, for the reason the three non-degeneracy docstrings were not: it is a claim about
-  *its own file's* reach, which stays true of it, so the test returns **partial** there and it
-  takes a pointer in place. ⚠️ **The three module docstrings that put general `n`
-  outside their own reach are NOT retired**, and the difference is the subject: each is a claim
-  about *its own file's* reach, which stays true of it, so `### Reach clauses`' test returns
-  **partial** there and each takes a pointer in place. This clause was a claim about the tree,
-  which is what makes it the one that goes. ⚠️ Two of the three write *"not general `n`"*
-  (`WeilPairingNondegenerateTwo.lean`, `WeilPairingNondegenerateThree.lean`) and the third puts
-  *"general `n`"* in an out-of-scope list (`WeilPairingNondegenerateMu.lean`), so there is no one
-  form to quote and none is quoted for all three.
-  ⚠️ **Retired.** This bullet read *"and the root `g_S` itself is constructed at `n = 2` and
-  `n = 3` only, as is everything downstream of it"* from `6e5245c` (2026-08-30) until this
-  commit, and it was false the day after it was written: `exists_gS_n` landed in
-  `NthRootOfPullbackN.lean` at `74658f2` (`#1304`, PR #489) and was widened at `6df393f`
-  (`#1523`, PR #604) to every `n` prime to the characteristic over a field of characteristic
-  other than `2`. *only* is a universal negative, so it cannot be completed by adding a
-  condition the way the two clauses below are — it has to be deleted, which is what makes
-  this a retirement and those two not.
-  ⚠️ **Retired, and a sibling of the clause above.** This bullet read *"**Principality itself is
-  discharged at `n = 2` and `n = 3` only** … so those are the two indices at which the chain is
-  unconditional"* from `2947444` (2026-09-06, `#1802`, PR #711) until this commit, and this commit
-  is what falsified it: `PullbackPrincipalityN.lean` discharges principality over `F̄` at every `n`
-  with `(2 : F) ≠ 0` and `((n : ℤ) : F) ≠ 0`, so neither *only* nor *the two indices* survives.
-  ⚠️ **It goes the same way as the clause above and for the same reason** — *only* and *the two
-  indices* close the list, so `### Reach clauses`' *"false or merely partial"* test returns
-  **false** and neither can be completed by adding a condition. The two differ in one respect worth
-  recording: the `g_S` clause was false the day after it was written, and was retired by a reader;
-  this one was true from the day it was written until the commit that retires it. ⚠️ **The middle
-  of the retired sentence was true and is kept live above** — `n = 2` over an arbitrary field,
-  from `PullbackPrincipalityTwoRationalTorsion.lean` — so this is a retirement of the two
-  universals around it and not of the whole sentence.
-* **The Weierstrass formal group** (`FormalGroup/`) — the coordinate series `x(z)`,
-  `y(z)`, the formal group law `F_E` as a genuine bivariate power series with its
-  commutativity and associativity, the formal logarithm and exponential, the
-  multiplication-by-`n` series, and the group `Ê(𝔪)` over a complete local ring.
-* **`n`-torsion and division polynomials** (`Torsion/`, `DivisionPolynomial/`) — `E[n]`,
-  the duplication and tripling coordinate formulas, surjectivity of `[2]` and `[3]`, and
-  the structure theorem `E[n] ≅ (ℤ/nℤ)²` with the count `#E[n] = n²` beside it, proved for
-  every `n` prime to the characteristic over an algebraically closed field of
-  characteristic other than `2` (`Torsion/StructureGeneral.lean`).
-  ⚠️ This clause read *"currently proved for every `3`-smooth `n` over an algebraically
-  closed field of characteristic other than `2` and `3`"* until `9bd6a23` (`#293`, PR #591)
-  removed the smoothness. That is **short, not false** — the `3`-smooth statement is still
-  on `main` and is an instance of the general one — so it is completed in place and nothing
-  retires.
-* **The Tate module and its Galois representation** (`TateModule/`) — `T_ℓE = lim_k E[ℓᵏ]`,
-  the matrix form `ρ_ℓ : G → GL₂(ℤ_ℓ)` of the ℓ-adic representation, its continuity, the
-  profiniteness of its image, and the mod-`n` matrix representation
-  `ρ_{E,n} : G → GL₂(ℤ/nℤ)` at every `n > 1` prime to the characteristic, over an
-  algebraically closed field of characteristic other than `2`
-  (`TateModule/MatrixRepModGeneral.lean`). `T_ℓE ≅ ℤ_ℓ²` is proved at every prime
-  `ℓ ≠ char F` over an algebraically closed field of characteristic other than `2`
-  (`TateModule/FreeGeneral.lean`); the route is still `TateModule/PrimaryFree.lean`'s
-  reduction to a coherent system of generating pairs for the `E[ℓᵏ]`, whose input the
-  structure theorem above now supplies at every such `ℓ`. The determinant of that representation
-  is identified with the ℓ-adic cyclotomic character, `det ρ_{E,ℓ} = χ_ℓ`, under the same
-  hypotheses (`FunctionField/TateDeterminantCyclotomic.lean`, over
-  `TateModule/PrimaryDeterminantLevel.lean`); ⚠️ **the image of `ρ_ℓ` is not described by it** —
-  knowing one character of a representation says nothing about where the representation lands, and
-  openness of the image is Serre's theorem and is false for curves with complex multiplication.
-  ⚠️ This clause read *"`T_ℓE ≅ ℤ_ℓ²` is unconditional at `ℓ = 2` and `ℓ = 3`, and at a
-  general `ℓ` it is reduced to a coherent system of generating pairs"* until `1411d36`
-  (`#268`, PR #592). That is **short, not false** — the reduction is still there and is
-  still the route — so it too is completed in place, and nothing retires.
+* **Reduction over a discrete valuation ring** (`Reduction/`).
+  * Néron–Ogg–Shafarevich, good ⇒ unramified (Silverman VII.7.1),
+    `neronOggShafarevich_galoisRep_eq_one` (ℓ-adic) and
+    `neronOggShafarevich_galoisRepMod_eq_one` (mod `ℓ`), in `NeronOggShafarevich.lean`:
+    for a valuation subring `A ⊆ L` that is an adically complete DVR, if `W'⁄L` has
+    good reduction over `A` and `ℓ` is invertible in `A`, then `ρ_ℓ` (resp. `ρ̄_ℓ`) is
+    trivial on `A.inertiaSubgroup K`. **Open:** the converse, and the local-field form.
+  * The kernel of reduction is the formal group: `E₁AddEquiv : E₁(K) ≃+ Ê(𝔪)` over a
+    complete DVR (Silverman VII.2.2); injectivity of reduction on prime-to-`p` torsion,
+    `reduction_injOn_torsion`.
+  * Reduction types: `hasGoodReduction_trichotomy`; good reduction from `v(Δ) = 0`,
+    `hasGoodReduction_of_valuation_Δ_eq_one`; the `j`-invariant obstructions to
+    potentially good and potentially multiplicative reduction,
+    `isIntegral_j_of_hasGoodReduction_baseChange_over` and
+    `not_isIntegral_j_of_hasMultiplicativeReduction_baseChange_over`.
+    **Open:** the semi-stable reduction theorem.
+* **The Weierstrass formal group** (`FormalGroup/`) — `formalGroup : FormalGroup R` over
+  an arbitrary commutative ring, with associativity `formalGroupZW_assoc_commRing`;
+  the formal logarithm and its additivity `formalLog_subst_formalGroupZW`; the
+  exponential and the multiplication-by-`n` series.
+* **Torsion** (`Torsion/`, `DivisionPolynomial/`), over an algebraically closed `F` with
+  `(2 : F) ≠ 0` and `(n : F) ≠ 0`: `#E[n] = n²` (`card_torsion_eq_sq`) and
+  `E[n] ≃+ (ℤ/nℤ)²` (`nonempty_torsion_addEquiv`), both in `StructureGeneral.lean`;
+  off `F̄`, the structure follows from the count alone (`nonempty_torsion_addEquiv_of_card`).
+  Finiteness of `E[n]`, with no closure hypothesis: `finite_torsion_of_charZero` and
+  `finite_torsion_of_not_dvd_charP` (`XSupport.lean`). Recent work removes
+  `(2 : F) ≠ 0` from the division-polynomial layer, e.g. `n • P = 0 ↔ ψₙ(P) = 0` for a
+  point that is not `2`-torsion, `nsmul_eq_zero_iff_ψ_evalEval_eq_zero'`
+  (`NsmulOrderCharFree.lean`).
+* **The Tate module and Galois representations** (`TateModule/`), at every prime
+  `ℓ` with `(2 : F) ≠ 0`, `(ℓ : F) ≠ 0`, `F` algebraically closed:
+  `T_ℓE ≅ ℤ_ℓ²` (`nonempty_tateModuleEquivProd_of_natCast_ne_zero`,
+  `free_tateModule_of_natCast_ne_zero`, `FreeGeneral.lean`); the continuous matrix
+  representation `ρ_ℓ : G → GL₂(ℤ_ℓ)` (`exists_continuous_galoisRepMatrix_of_natCast_ne_zero`)
+  and the mod-`n` one (`exists_galoisRepModMatrix_of_natCast_ne_zero`). In characteristic
+  `2` the case `ℓ = 3` is done separately
+  (`exists_continuous_galoisRepMatrix_three_of_two_eq_zero`, `MatrixRepThreeCharTwo.lean`).
+  **Not described:** the image of `ρ_ℓ` (Serre's open image theorem is not attempted).
+* **The Weil pairing** `eₙ : E[n] × E[n] → μₙ` (`FunctionField/WeilPairing*.lean`), built
+  on the function field `F(W)`, its places and divisors (`FunctionField/`). Over an
+  algebraically closed `F` with `(2 : F) ≠ 0` and `((n : ℤ) : F) ≠ 0`, every property of
+  Silverman III.8.1 is proved: the pullback-principality input
+  (`exists_gS_of_ne_zero_of_isAlgClosed`), bilinearity, the alternating property
+  (`exists_weilPairingElt_self_eq_one_of_hprin_n_of_algClosed`), antisymmetry
+  (`exists_weilPairingElt_eq_inv_n_of_isAlgClosed`), Galois equivariance, perfectness
+  (`bijective_weilPairingNHom`, `weilPairingNEquiv`) and index compatibility
+  (`weilPairingEltN_mul_index_nsmul_right`). Off `F̄` the principality input is a
+  hypothesis (`hprin`) discharged in special cases, e.g. at a general `n` from Galois
+  data (`exists_gS_n_of_galois`).
+* **The determinant is the cyclotomic character**: `galoisDetMod n = χₙ`
+  (`galoisDetMod_n_eq_galoisModularCyclotomicChar`) and ℓ-adically `det ρ_{E,ℓ} = χ_ℓ`
+  (`galoisDet_eq_galoisCyclotomicChar`, `TateDeterminantCyclotomic.lean`), same hypotheses.
 * Supporting Galois-theoretic material (`Galois/`) and the Newton-polygon dichotomy for a
-  Weierstrass equation (`NewtonPolygon.lean`), which is consumed by both `Reduction/` and
-  `FunctionField/`.
+  Weierstrass equation (`NewtonPolygon.lean`).
+
+Module docstrings carry the precise hypotheses, scope notes and non-vacuity certificates
+(`Fixtures.lean`); the rules for those docstrings are `## Docstring conventions` below.
+
+### Use in the IUT programme
+
+[`lana-agents/iut`](https://github.com/lana-agents/iut) depends on this repository only
+transitively, through
+[`tempered-fundamental-groups`](https://github.com/lana-agents/tempered-fundamental-groups),
+which pins `bebec3f` (2026-09-28, an ancestor of `main`). Its one consumer is
+`TemperedFundamentalGroups/Orbicurve/GeomModel.lean`, which imports
+`EllipticCurves.Torsion.XSupport` and uses `finite_torsion_of_charZero` and
+`finite_torsion_of_not_dvd_charP` to show that the removed set `E[ℓ] + M` of the model
+orbicurves is finite.
 
 ## Layout
 
-Measured at commit `f71a713`; the counts drift, the directory structure does not.
+Measured at commit `edcab20`; the counts drift, the directory structure does not.
 
 ```
 EllipticCurves.lean          -- root module, imports the whole library
@@ -443,28 +123,27 @@ EllipticCurves/
 ├── Fixtures.lean            -- the certificate curves the non-vacuity blocks run on
 ├── NewtonPolygon.lean       -- the slope-3/2 dichotomy at a pole of a Weierstrass equation
 ├── UniversalCurve.lean      -- the universal Weierstrass curve and the specialisation map
-├── DivisionPolynomial/      --   1 file   coprimality of the division polynomials
+├── DivisionPolynomial/      --   2 files  division polynomials
 ├── FormalGroup/             --  57 files  the Weierstrass formal group law and Ê(𝔪)
-├── FunctionField/           -- 183 files  F(W), its places and divisors; the Weil pairing
-├── Galois/                  --   3 files  cyclotomic character, unramified Galois modules
-├── Reduction/               --  65 files  reduction over a DVR; reduction types; NOS
-├── TateModule/              --  45 files  T_ℓE and the ℓ-adic representation ρ_ℓ
-└── Torsion/                 --  61 files  E[n] and the torsion structure theorem
+├── FunctionField/           -- 208 files  F(W), its places and divisors; the Weil pairing
+├── Galois/                  --   4 files  cyclotomic character, unramified Galois modules
+├── Reduction/               --  67 files  reduction over a DVR; reduction types; NOS
+├── TateModule/              --  48 files  T_ℓE and the ℓ-adic representation ρ_ℓ
+└── Torsion/                 --  90 files  E[n] and the torsion structure theorem
 ```
 
-The seven directory counts sum to **415**; with the four top-level modules listed above them
-that is **419** under `EllipticCurves/`, and **420** tree-wide once the root module is
-counted. `FunctionField/` is flat rather than nested; within it the file-name prefixes
+The seven directory counts sum to **476**; with the four top-level modules that is **480**
+under `EllipticCurves/`, and **481** tree-wide once the root module is counted.
+`FunctionField/` is flat rather than nested; within it the file-name prefixes
 `MulByTwo`/`MulByThree`/`MulByN`, `Translation`, `Place`, `Divisor` and `WeilPairing` are
 what group the material.
 
-⚠️ The counts above stood at `d5951f8` (`1`/`57`/`167`/`3`/`65`/`36`/`29`, 360) and were
-drift rather than a defect, since the line dates them. What was **not** drift is the file
-list: `Fixtures.lean` and `UniversalCurve.lean` are two top-level modules the diagram did
-not have a row for, so *the structure does not* is now stated of the directories only.
-
 New files should be added under `EllipticCurves/` and imported from the root
 `EllipticCurves.lean` module (kept in sync with `lake exe mk_all`).
+
+The sections from here on are the project's contributor rulebook (docstring conventions,
+linting, the merge gate, reviewing); Lean docstrings and `.orchestra/validation.sh` cite
+them by heading.
 
 ## Docstring conventions
 
@@ -3230,6 +2909,48 @@ true"*, one layer up, in this document's own prose. They are:
   `#2325` repaired first and wired second rather than the other way round. Its population is this
   page plus the tracked `.lean` files — `#1667`'s own population, not a narrower one — and both of
   its recognisers and both of its exemptions are in the script with the reason each is there.
+  ⚠️⚠️ **IT DOES NOT REACH A COMMIT-MESSAGE BODY AT `must` GRADE, AND THE CARRY HAS TO BE MADE
+  RATHER THAN ASSUMED** (`#2326`). The bullet below rules on three layers by name and a message
+  body is none of them, and this page has held once already that a file-layer definition does not
+  travel by itself: `## Reviewing`'s message-layer touching test says *"`### The render gate`
+  defines *paragraph* for a **file** and for nothing else; no clause carries that definition to a
+  commit message"* (`#2205`). ⚠️ **The grade is `should` and the ground is GREPPABILITY rather
+  than rendering**, which is a departure from this bullet's own ground above and is the one cell
+  that cannot be checked here: no instrument in this repository reads how GitHub displays a
+  commit, so a `must` resting on a truncated reader would rest on an unmeasured claim.
+  ⚠️⚠️ **What IS measured is that every reader of a message this page prescribes is a
+  line-oriented SOURCE reader** — `grep -n` in `### Answering a verdict`, `difflib` over stripped
+  lines in the touching test, a marker key over flattened messages in `### Tool-behaviour claims`
+  — **and a title split across source lines is invisible to all of them.** Over `git rev-list` at
+  `484de4ac`, `2026-10-06 02:5xZ`: **868** bodies, **940** ATX headings, and **12** wrapped titles
+  in **8** messages, every one of the 12 returning **0** under a whole-string search of its own
+  body while every complete one-line title in those same eight bodies is found by it.
+  ⚠️ **It escalates to a `must` where the cut half carries a figure, a name or a predicate the
+  round's own argument needs**, because what is lost there is the enumeration this page requires
+  and not the typography: `22db66e2`'s cut half is a NUMERAL, `8e4a1dfc`'s is the PREDICATE, and
+  `d60c3ccc`'s first title promises *"BOTH HALVES"* and cuts the clause naming the second. ⚠️
+  **The landed messages are out of scope for repair and this rule is PROSPECTIVE**, by
+  `### Tool-behaviour claims`' own ruling that a landed message is unamendable so what is owed is
+  a count and not an edit; no sweep over them is proposed here and none would be executable.
+  ⚠️⚠️ **AND THE `#`-PREFIXED VARIANT NEEDS A STRUCTURAL RECOGNISER, BECAUSE THE LOWER-CASE
+  READING IS A HEURISTIC THAT UNDER-COUNTS IT.** A run of two or more CONSECUTIVE ATX heading
+  lines returns **8** runs in **5** messages at that base with **0** false positives, it CONTAINS
+  every one of the lower-case reading's **6**, and the **2** it adds open in upper case and in a
+  code span, so no reading of the continuation's first character can reach them. ⚠️ Its exposure
+  over the tracked files is **0** at **2551** headings, so wiring it into the gate above would
+  cost nothing today and is left to a round that owns that gate. ⚠️ **One defect is one TITLE and
+  not one source line**, which is the convention this census takes and the reason it has one: a
+  **314**-codepoint title over **four** `##` lines is counted once.
+  ⚠️⚠️ **The two message-layer gates are INDEPENDENT and neither subsumes the other**, which is
+  measured and not argued, and it is the answer to *"if the body is not read as Markdown the `**`
+  gate is meaningless, and if it is the heading is cut"*: **7** of the 8 bodies carrying a wrapped
+  title render **0** surviving literal `**`, and **4** of the **5** bodies that do carry one hold
+  no wrapped title at all. One asks whether a delimiter pairs in the SOURCE and needs no reader;
+  the other asks what a reader is handed. ⚠️ **They overlap on exactly one body, and there the
+  heading is the CAUSE** — all **4** of `ebb8735b`'s surviving `**` come from its two multi-line
+  titles, proved by a control that changes not one word: joining the four-line title to one source
+  line takes the count to **2** and raises `<strong>` by exactly **1**. **So a surviving literal
+  `**` is a signal of this defect**, and it is what found the recogniser's blind spot above.
 * **A heading is its own unit, so a reach clause in one is read against that line and nothing
   else** (`#1879`). The bullet above fixes what a heading *is*; this fixes what it *reaches*.
   `### Reach clauses` fixes the unit for a **declaration headline** — its own docstring, and by
@@ -3326,7 +3047,7 @@ true"*, one layer up, in this document's own prose. They are:
   sub-list therefore never closes: the returning paragraph renders inside the final sub-item, and a
   second `  * ` run written after that paragraph joins the same list instead of opening a new one.
   ⚠️ **This file already writes the closing form once, so what follows is that form made general
-  and not a new convention** — the blank line at `:283`, which closes the two-branch sub-list of
+  and not a new convention** — the blank line that closes the two-branch sub-list of
   `### Reach clauses`' first bullet and puts the paragraph opening *"Decide this only when you are
   about to CLEAR a row"* at the parent's own level, where it reads as the bullet's conclusion.
 
@@ -3344,10 +3065,10 @@ true"*, one layer up, in this document's own prose. They are:
 
   ⚠️ **The cost is one list turning loose and it is this section's**, measured with a CommonMark
   parser at both trees rather than inferred from the specification. A blank line inside a list item
-  makes the whole enclosing list *loose*, so each of this section's ten top-level rules is now
-  wrapped in `<p>`, and the nine that were already here carry vertical space they did not. Nothing
-  else moves: `### Reach clauses`' three-item list was already loose for exactly this reason, since
-  it holds the `:283` blank line, and every sub-list in the file stays tight. ⚠️ **And it is the
+  makes the whole enclosing list *loose*, so each of this section's top-level rules is now
+  wrapped in `<p>`, and the ones that were already here carry vertical space they did not. Nothing
+  else moves, and `### Reach clauses`' three-item list was one of the lists already loose, since
+  it holds one such blank line, and every sub-list in the file stays tight. ⚠️ **And it is the
   only source form there is** — nothing ends a list and returns to the parent's prose without a
   blank line — so the choice is between that spacing and a paragraph rendered inside a row it
   quantifies over, which is a false claim on the page and not a matter of taste.
@@ -3376,13 +3097,13 @@ true"*, one layer up, in this document's own prose. They are:
   line break, and what does not cross is the boundary out of a list, which only a blank line
   crosses. Nothing here retires, so `### Retired claims` does not bind.
 
-  ⚠️ **None of the seven `markdown-it` `commonmark` figures enumerated below names the version it
+  ⚠️ **None of the `markdown-it` `commonmark` figures enumerated below names the version it
   was taken under, while the `marked` comparison beside them names two** — `4.3.0` and `18.0.11`, at
   the end of the paragraph that discards `marked`, and **not** the one immediately above — so the
   page pinned the tool it rejected and left unnamed the tool it kept (`#2153`). Said rather than
-  repaired by assertion, because for most of them it is not recoverable. **Five name no parser at
-  all**: the `190` swallowed lines, the *"four-item"* and *"five-item"* pair, the `ten` and the
-  `nine`, *"every sub-list in the file stays tight"* and *"items six and seven"*. ⚠️ **The other two
+  repaired by assertion, because for most of them it is not recoverable. **The ones that name no
+  parser at all** are the `190` swallowed lines, the *"four-item"* and *"five-item"* pair,
+  *"every sub-list in the file stays tight"* and *"items six and seven"*. ⚠️ **The other two
   are COMPARISONS, and it is their CommonMark half that is unkeyed**: *"four of the five"* sites and
   the *"sixteen of the forty"* and forty-five swallow lengths each need both parsers, and only the
   `marked` side of them carries a version. All seven were written by `b9d353e` (2026-09-07), whose
@@ -3414,6 +3135,31 @@ true"*, one layer up, in this document's own prose. They are:
   ⚠️ **Give the run a package root of its own, pin the version in the install itself, and read the
   version back through that root's absolute path.** A bare `require('markdown-it/package.json')`
   walks the same chain and reports the ambient answer, so it cannot tell the two apart.
+  ⚠️ **Retired, and the emphasis is the source's NAMED OUTSIDE the quotation rather than
+  reproduced inside it**, because the retired text carries italic-quoted spans of its own and an
+  italic span inside an italic span is `<em>` inside `<em>`, which applies one style twice and
+  shows a reader nothing. The clause read *"Five name no parser at all"* — **bold in the source,
+  and wrapping the line break between `at` and `all`** — over a list whose third member was
+  *"the `ten` and the `nine`"*, under an opening clause that read *"None of the seven
+  `markdown-it` `commonmark` figures enumerated below"*. `#2354` (PR #952, `71aff0c8`,
+  2026-10-07) deleted both numerals from this section count-free, so the page carries neither
+  string: `section's ten top-level` and `the nine that were already here` each go **1 to 0** across
+  that push while the other members hold at **2 / 3 / 2 / 2 / 2**, which leaves the ones that name
+  no parser at **four** groups and the enumerated population at **six**. ⚠️ **It is one
+  retirement and not two**: both cardinals stand over one population closed by one enumeration and
+  are falsified by one push, and this section counts retirements and not copies. ⚠️ **And it
+  is false rather than short.** `### Reach clauses`' *what could move this numeral* asks whether
+  the sentence pins its own denominator, and both of these do — each is a *k* over a row set it
+  names — so a dead member leaves a *k* with no *k*-th row, which is that section's own test for
+  false. **Short is partial, over-reaching is false**, and the asymmetry is the whole of it: a
+  population that can only GROW leaves a count merely short, while one that can SHRINK makes it
+  over-reach. ⚠️ **The sha-keyed clause beside them is NOT retired and is not touched**:
+  *"All seven were written by `b9d353e`"* names its own commit rather than this tree, so nothing
+  later can move it — and it holds, which I checked rather than assumed: each of the ten strings
+  this bullet's members are read by occurs exactly **once** at `b9d353e`, 10 of 10. What replaces
+  the two cardinals that are retired is the membership above and no total, which is this section's
+  own opening rule — *"no bullet under it can repair the numeral"* — applied inside the list it
+  governs.
 
 * **Sort the class before repairing it, and expect to do two things at once.** A headline that
   lists too few hypotheses takes an **insertion**; one that *also* asserts there are no others takes
@@ -5011,23 +4757,53 @@ last two rows:
 | key | occurrences | carriers |
 |---|---|---|
 | landed commit messages, all **759** | **221** | **115** |
-| the tree, the **436** tracked `.md`/`.lean` files | **2** | **1** (`README.md`) |
-| ⚠️ the tree, all **447** tracked files, per line and then flattened | ⚠️ **3** | ⚠️ **2** |
-| ⚠️ the same, flattened first | ⚠️ **7** | **3** |
+| the tree, the tracked `.md`/`.lean` files | **the baseline** | **the baseline** |
+| ⚠️ the tree, all tracked files, per line first | **+ the comment claims** | **+ their files** |
+| ⚠️ the same, flattened first | ⚠️ **+1 per shell `exit 1`** | **+ the code-only carriers** |
+
+⚠️⚠️ **THE TREE ROWS ARE PUBLISHED AS DIFFERENCES AND NOT AS TOTALS, AND THE DECISION IS THE
+ARTIFACT HERE.** The absolutes were measured, keyed and true at `0b8f3d1`, and under `#1664` they
+are correct-and-stale at that ref rather than false — but they rot on every landing that writes a
+behaviour claim, and **this page has become the overwhelming carrier of its own key**, so the cell
+doing the arguing was the cell least able to hold still. ⚠️ **The two contrasts the paragraph
+below is about hold where the totals do not, and that is measured at three refs rather than
+argued**: the all-tracked key exceeds the `.md`/`.lean` key by **+1** occurrence in **+1** carrier
+at `0b8f3d1`, at `ab3d3ab` and at this head alike. ⚠️ **The flatten-order row is the one whose
+difference is NOT a one, and a single numeral there would be the wrong shape**: its carrier delta
+is **+1** at all three refs, while its OCCURRENCE delta is one per `exit 1` the shell script
+spells — **4**, **5** and **6** at those refs, under three different blobs.  ⚠️⚠️ **AND EACH DELTA
+IS NAMED BY WHAT IT COUNTS AND NOT BY A NUMERAL, BECAUSE A DIFFERENCE ROTS TOO AND ITS ROT IS THE
+WORSE SHAPE**: a `+1` that should read `+2` still announces itself as a figure, while a carrier
+`+1` that should read **0** asserts the ABSENCE of the contrast the paragraph below exists to
+argue. ⚠️ **So the conditions are stated here instead, and no re-key is ever owed**: the per-line
+row's two deltas move whenever a non-prose file gains a behaviour claim in a COMMENT, and the
+flatten-order row's carrier column empties as soon as every code-only carrier has gained one — a
+`.orchestra/validation.sh` that gains one comment claim does both at once. ⚠️⚠️ **AND A RELATION
+FOR THE TOTALS WAS TRIED AND THERE IS NONE TO STATE**, which is the negative result `#2304`'s
+repair asks for and here does not get: no module count and no pinned population stands on the
+right-hand side, only *how often this page happens to say `exit 1`*, and it is proportional to the
+corpus in no reading — between `0b8f3d1` and this head the tracked set grew by under a tenth while
+`README.md`'s own carriage grew by more than an order of magnitude. ⚠️ **The differences are also
+a fixed point of the round that publishes them**, which no total ever was: `README.md` is in both
+tree corpora, so its own prose cancels out of both deltas and this clause moves neither.
 
 ⚠️ **The `.md`/`.lean` key is short by one, and the file it misses is the one a reader would check
-first.** `lakefile.toml`:**9–10** (blob `dadf0ad`) carries *"Without this line `lake lint` fails
-with `no lint driver configured` (exit 1)"* — the **same** behaviour claim `## Linting` makes of the
-same flag, written twice and gated nowhere; the line the claim is *about*, `lintDriver`, is **13**.
-⚠️ **Flattening first overshoots to 7**, because `.orchestra/validation.sh` (blob `d286aa8`) spells
-`exit 1` **4** times as *shell code*; per line it contributes **0**, so the code-versus-prose
-discriminator falls out of the order for free instead of needing a second pass. ⚠️ **And the order
-is what makes that quotation resolve at all**: flattened first it is `NO-SOURCE` in all 447 files,
-because the sentence wraps across lines 9 and 10 and the continuation opens with `# ` — and **a `#`
-is not whitespace**, so the flattened file reads *"fails # with"*.
+first.** `lakefile.toml`:**9–10** (blob `dadf0ad`, unmoved at all three refs above) carries
+*"Without this line `lake lint` fails with `no lint driver configured` (exit 1)"* — the **same**
+behaviour claim `## Linting` makes of the same flag, written twice and gated nowhere; the line the
+claim is *about*, `lintDriver`, is **13**. ⚠️ **Flattening first overshoots by one for each `exit 1`
+that `.orchestra/validation.sh` spells as *shell code*** (**4** of them at blob `d286aa8`); per line
+that file contributes **0** at that blob — its claims are code-only there, and one in a comment
+would move it into the row above — so the code-versus-prose discriminator falls out of the order for
+free instead of needing a second pass. ⚠️ **And the order is what makes that quotation resolve at
+all**: flattened first it is `NO-SOURCE` in every tracked file, because the sentence wraps across
+lines 9 and 10 and the continuation opens with `# ` — and **a `#` is not whitespace**, so the
+flattened file reads *"fails # with"*.
 
-**Both tree rows re-run rather than assumed.** ⚠️ **Both are TRUE, and the class convicts
-neither** — which is why the rule below is about naming a version, not about repairing a row.
+**Both tree-resident claims re-run rather than assumed.** ⚠️ **Both are TRUE, and the class
+convicts neither** — which is why the rule below is about naming a version, not about repairing a
+row. ⚠️ **At `0b8f3d1` that pair was the whole of the tree's population and it is not that now**,
+so what the differential rows above rest on is the two contrasts and not the pair's completeness.
 
 * **`## Linting`, and `lakefile.toml`:9–10** — *"`lake lint` **fails loudly**"*, with
   `error: no lint driver configured and builtin linting is disabled` and exit 1.
@@ -5177,6 +4953,91 @@ against the only predicate a self-figure gate knows — *does this insertion mov
 the file is one the diff does not touch, and published a number that pointed at neither end of its
 own quotation. **The two predicates are different, and a gate that runs one owes which one.**
 
+⚠️⚠️ **AND A SUB-CLASS THAT IS NEITHER A WRONG STATUS NOR A CARRIED CLAIM: A PROBE WHOSE OUTPUT
+DOES NOT CONTAIN THE THING THE CLAIM IS ABOUT.** Everything above fails loudly — a wrong exit code,
+a count that moves under an unnamed flag, a sentence quoted unrun. ⚠️ **These two fail SILENTLY:
+the command runs, exits 0, prints something true, and says nothing about the question asked of
+it.** The class is `#2308`, filed out of `#2305` round 1, where each of the two produced a
+published-and-wrong `must` **in opposite directions within four hours** — one charge replaced a
+true clause with a false one, one review endorsed a false mechanism, and in both the instrument was
+clean.
+
+**`#check` prints a type's REMAINDER, not its type, so it cannot settle *"X does not occur in the
+type"*.** An instance binder that the printed remainder never mentions again can still sit inside
+the type, reached through another instance's arguments. The witness is one declaration,
+`WeierstrassCurve.Affine.torsion`, and no section is needed:
+`#check @WeierstrassCurve.Affine.torsion` ends
+`[inst_1 : DecidableEq F] → (W : WeierstrassCurve.Affine F) → ℕ → AddSubgroup W.Point`, whose
+remainder names neither `inst` nor `inst_1`. ⚠️ **`set_option pp.explicit true` is the probe, and
+the same declaration reads:**
+
+```text
+@WeierstrassCurve.Affine.torsion : … [inst_1 : DecidableEq F] → (W) → Nat →
+  @AddSubgroup (@WeierstrassCurve.Affine.Point F (@Field.toCommRing F inst) W)
+    (@AddCommGroup.toAddGroup (@WeierstrassCurve.Affine.Point F (@Field.toCommRing F inst) W)
+      (@WeierstrassCurve.Affine.Point.instAddCommGroup F inst W inst_1))
+```
+
+⚠️⚠️ **`inst_1` IS the `[DecidableEq F]`, and it is an argument of `Point.instAddCommGroup` inside
+the result type** — so `AddSubgroup W.Point` is a remainder that suppresses it rather than a type
+that lacks it. ⚠️ **`linter.unusedDecidableInType` keys on the type, exactly as its own message
+says** (*"does not use the following hypothesis **in its type**"*), **so where the two disagree
+about a declaration the linter is right and the printed remainder is not evidence.** The control is
+a pair with identical empty proofs:
+
+```text
+set_option linter.unusedDecidableInType true
+variable [DecidableEq F] [W.IsElliptic]
+theorem tstE {n : ℕ} : Nat.card (W.torsion n) = Nat.card (W.torsion n) := rfl   -- SILENT
+theorem tstF {n : ℕ} : (W.preΨ (n : ℤ)) = (W.preΨ (n : ℤ)) := rfl               -- FIRES
+```
+
+**`rfl` on both, opposite verdicts, only the statement differs** — and `linter.unusedSectionVars`
+corroborates from the other side at the same two declarations, flagging `[W.IsElliptic]` alone on
+`tstE` and **both** binders on `tstF`. ⚠️ **Proof use is an ADDITIONAL route to silence — a proof
+term's dependence makes the instance reachable — and it does not displace the type criterion.**
+
+**`omit X in` before a `def` is a TOTAL no-op, so `omit`-and-build is not a test of
+load-bearingness there.** On `Torsion/OddTorsionCount`'s `torsionOddEquiv`, whose own docstring
+block carries this finding at the declaration that caused it, inserting `omit [IsAlgClosed F] in`
+and rebuilding the module leaves `#check` and a binder-name walk over `ConstantInfo.type`
+**byte-for-byte identical — `diff` empty, `cmp` clean, 737 bytes both ways** — hygienic suffixes
+included. ⚠️ **It is not a name removed and anonymously re-added; nothing happens at all.** That
+section's `variable` line is three *anonymous* instance binders, so there was never a name for
+`omit` to take, and the asymmetry a reader sees — one instance printed with a name beside one
+without — is already in the unmodified file, the printer naming only binders the rest of the type
+mentions. ⚠️⚠️ **So a clean build after an `omit` on a `def` is a FALSE GREEN and not a result**,
+and `#check` alone cannot separate *kept* from *re-added*. The binder walk can, and it says neither
+happened:
+
+```text
+open Lean Elab Command in
+run_cmd do
+  let some ci := (← getEnv).find? `WeierstrassCurve.Affine.torsionOddEquiv | throwError "missing"
+  let mut t := ci.type; let mut names := #[]
+  while t.isForall do names := names.push (toString t.bindingName!); t := t.bindingBody!
+  logInfo m!"{names}"
+```
+
+**The sound half of the pair is the THEOREM case and it must be kept**: the same line before
+`torsionOddOfRoot_bijective`, which references the variable, answers
+`error: cannot omit referenced section variable` with the hygienic name in **backticks** and not in
+`'…'`. ⚠️ **And the `omit` goes BEFORE the doc comment** — after it the answer is
+`error: unexpected token 'omit'; expected 'lemma'`, a parse error that is easy to read as a result
+and is not one.
+
+⚠️ **Both facts were re-run for this paragraph rather than carried from `#2308`**, which is this
+section's own inherited-claim rule falling due on the clause that states it, at `git 2.39.5`,
+`bash 5.2.15(1)-release`, `python3` 3.11.2 and `leanprover/lean4:v4.32.0` (`lean-toolchain` blob
+`94b9f495`, `lake-manifest.json` blob `e2a21bd4`, `lakefile.toml` blob `dadf0ad`). ⚠️⚠️ **The flags
+are named because the rule above requires it, and the asymmetry between the two is itself the
+finding**: the first reading moves under `pp.explicit` and under `linter.unusedDecidableInType`,
+which `lakefile.toml`'s `weak.linter.mathlibStandardSet` does not turn on; **the `omit` reading
+moves under no flag at all, which is exactly why it misleads** — there is nothing to set
+differently and the answer is still not about the question. ⚠️ **The snippets above are fenced
+`text` and not `lean` because this file has never carried a `lean` fence**, and this section's own
+two fences are `text`.
+
 ### The merge gate's base
 
 `### The neighbour population`, below, decides which pull requests the merge gate is run
@@ -5250,12 +5111,88 @@ read as scene-setting and function as evidence.  ⚠️ **If a numeral bears wei
 at a named ref, or it is not published** — and the first `#2270` comment to correct an instrument
 was worth less than the second, which corrected a figure nobody had measured at all.
 
+⚠️⚠️ **THE SQUASH MESSAGE IS BYTE-CAPPED AND THE CUT IS A PREFIX CUT: WHAT DOES NOT LAND IS THE
+TAIL.**  ⇒ ⚠️⚠️ **WHICH REGIONS ARE LOST IS THEREFORE A FACT ABOUT THE BRANCH'S OWN LAYOUT AND NOT
+ABOUT THE MERGER, AND THIS BOARD RUNS BOTH LAYOUTS.**  On a newest-FIRST `%B` the tail is the
+OLDEST regions, which is the worked case below.  ⛔ **On a newest-LAST `%B` the tail is the round's
+OWN region**: the object `09fbee41b48936a709f4f6abe241aea0b63b4d4e` carries `===` section headers
+at `:3`, `:52` and `:184` in INCREASING round order and **64630** bytes of `%B` against the
+**65542** below, so the first text its cap would take is its newest round's.  ⚠️ **A 40-hex object
+is named rather than a branch, because a tip moves under review and an object does not.**  `#2348`
+round 8 is the worked case.  The branch head
+`56f379f684697c8ab00de4d492634a0616f6b36e` carries **102129** bytes over **99549** codepoints in
+**nine** blank-line regions; its landing `a4bb7a1667f9fac2cca54614d1179afdc7f3c826` carries
+**65591** bytes over **63974** codepoints in **seven**.  Round 8's own region landed verbatim — as
+**6449** codepoints against **6442**, the subject gaining ` (#945)` — and so did rounds 7, 6, 5 and
+4's, at **5826**, **7223**, **11336** and **15773**; round 3's is **TRUNCATED at 17311 of 22607**,
+mid-word; and round 2's two regions and round 1's are **ABSENT**.  ⚠️ **The overflow is replaced by
+one `U+2026` and the `Co-authored-by:` trailer is appended BELOW the cut**, so the landed message
+ends in an ellipsis and then a trailer and reads as complete.
+
+⚠️ **The instrument, because these lengths are convention-sensitive.**  Take the message from
+`git cat-file commit <sha>` after its first blank line, split the regions on a blank line, and read
+codepoints with `len()` on the decoded string and bytes with `len()` on the raw.  ⛔ **Never
+`git log --format=%B` for a length** — it supplies a trailing newline the stored object may not
+carry, which `#2348` round 8 settled at the object layer.  ⚠️⚠️ **And strip the trailing newline
+from BOTH ends before splitting, or the FINAL region alone reads one codepoint long**: round 1's
+region on that branch is **13522** stripped and **13523** under a bare split, and the
+entirely-dropped total inherits it at **30325** against **30326**.  **Both endpoints are published
+because a figure whose two conventions differ by one is unreadable without its convention
+(`#1749`).**
+
+⚠️⚠️ **THE CAP IS A BYTE CAP, AND TWO LANDINGS PIN THE UNIT WHERE ONE COULD NOT.**  `a4bb7a16` and
+`0ed9e02b7a5002fc0e0129be8b55942a16dd8f20` — a different branch, landed `2026-10-06T10:01:44Z` —
+carry bodies of **65545** bytes each, ellipsis included, over **65542** bytes of surviving text,
+while their codepoints are **63928** and **64104** ⇒ **the quantity that agrees across the two is
+the byte count and the quantity that disagrees is the codepoint count.**  ⚠️ **The trailer is
+outside the cap**: those two messages total **65591** and **65584** bytes because their trailers
+are **44** and **37**, under bodies that are byte-equal.  ⛔ **`65536` is NOT the figure and is not
+written here as one**: the surviving text is `65542` bytes at both points, six over it, and two
+points do not pin whether the merger counts the subject line, the ` (#NNN)` it appends — **7**
+bytes at both, so that cell cannot discriminate — or something else.  ⚠️ **The control at the other
+end is `87c2072bdba9541f69ef728db61f49eba5b6bc07`, whose body landed with no truncation ellipsis at
+**64789** bytes** — ⚠️ **under the trailer-BLOCK convention the pair above uses; a cut at the last
+`Co-authored-by:` line alone reads **64835**, because that control's trailer block is TWO lines and
+**98** bytes.  Both endpoints are published with the convention named, as above (`#1749`).**  ⇒ the
+boundary lies between the larger of those and `65542`, and nothing here narrows it further.
+⛔ **No cardinality of the truncated population is published** (`## Import-closure figures`): the
+two above are named, and a third landing past the cap would move a count written here.
+
+⚠️⚠️ **A LANDING KEY MUST SIT INSIDE THE CAP — which is the round's own region only when the round
+PREPENDS, and is measurable in either layout as the key's byte offset in the message.**  ✅ **The
+worked case demonstrates that rule rather than the luck it was first read as.**  `ROUND 4 REPAIR`
+is still `grep -qF`-reachable
+on `main`, and the cut did fall six words past its last surviving occurrence, the tail reading
+`ROUND 4 REPAIR: *NOBODY HAS TESTED ONE FIGURE I…`.  ⛔ **But that is not why it survives.**  The
+branch spreads that string **1** in round 4's own region against **10** in round 3's, and the
+landing keeps **1** and **7** ⇒ **the single occurrence in the round's own region lands whatever
+the cut does, and a membership test over the whole message succeeds if ANY occurrence survives**,
+so the cut's position is immaterial once the key is inside the cap.  ✅ **The control is in the same
+pair of objects: `ROUND 8 REPAIR` sits twice in round 8's own region and twice on `main`.**
+⛔ **What the cap CAN take is a key every occurrence of which lies PAST the cap** — the oldest
+regions on a newest-first `%B`, the newest on a newest-last one — then
+`git log -1 --format=%B <sha> | grep -qF '<key>'` FAILS on `main` for a round that landed, which is
+a false negative on the certificate this board writes in nearly every delivery comment.
+
+⚠️ **And the grading rule takes a scope rather than a retirement.**  *"A false figure in the `%B`
+lands, and landed text is permanent"* is why `%B` cells are graded harder than comment cells and
+why a multi-round branch protects its earlier regions byte-identically.  ⛔ **It holds only of text
+inside the cap**: round 1's region on `#2348` was protected byte-identically for three rounds and
+reaches `main` not at all.  ✅ **The protection discipline is unweakened by that** — it is a claim
+about the object a reviewer reads and re-derives figures from, which is the branch head and not the
+squash — ⚠️ **but a round that grades a cell by *it lands, therefore it is permanent* owes the byte
+reading of its own message first, and a round whose `%B` is approaching this scale should read the
+byte offset of its own landing key rather than trust its region.**
+
 ### The neighbour population
 
 A round in review publishes a **merge gate**: `git merge-tree` against `main`, and against the
 other pull requests that are open at the same time, to show that the branch is not about to collide
-with one of them.  ⚠️ **The right-hand ends of that gate are other branches, which makes it the one
-gate here whose POPULATION drifts as well as its values.**  Every other **gate** a round publishes
+with one of them **in any hunk**.  ⚠️⚠️ **That last clause is the scope, and it is narrow: exit
+`0` there is a claim about TEXT and says nothing about whether the merged tree elaborates**, which
+is what the clause and the sweep below this paragraph are about.  ⚠️ **The right-hand ends of that
+gate are other branches, which makes it the one gate here whose POPULATION drifts as well as its
+values.**  Every other **gate** a round publishes
 is a function of `(tree, base)` and moves only when one of those moves; this one moves when
 somebody else opens or lands a pull request, with no edit to either side.  ⚠️ **Not every
 *figure*, and the wider claim is false in this file**: a count whose population is this board's own
@@ -5264,6 +5201,128 @@ conviction count whose own sentence says *"its population is this board's review
 seed on this page can open one"* (`#1969`).  **What is peculiar to this gate is that
 its right-hand ends are other branches**, not that nothing else drifts.  **This section decides
 which pull requests the gate is run over.  It does not decide what the gate's output means.**
+
+⚠️⚠️ **WHAT THE GATE DOES NOT SHOW, AND IT IS NOT AN EDGE CASE.**  `merge-tree` exit `0` says the
+two branches have no **textual** conflict; it says nothing whatever about whether the merged tree
+**elaborates**.  ⚠️ **The mechanism needs no pathological input: two branches that add the SAME
+declarations in DIFFERENTLY-NAMED files conflict in no hunk at all** — neither side touches a line
+the other side touches, so a three-way merge has nothing to disagree about, and the two `mk_all`
+insertions into `EllipticCurves.lean` land at different lines and merge cleanly as well.
+⚠️ **This is not the reserved question of the paragraph above.**  That one is what a given output
+*means* — item 3 below is where a conflict is read as a fact about one branch rather than the other
+— and this is what exit `0` does not *cover*, a boundary on the gate's reach, which is what
+licenses a second instrument instead of a re-reading of the first.  ⚠️ Run `### Reach clauses`'
+*"false or merely partial"* test on the opening sentence and the answer is **partial** — the words
+stay and a scope is added — so it takes the qualification in place that it now carries and
+`### Retired claims` does not bind.
+
+⚠️⚠️ **THE WORKED CASE PASSED THE GATE IN BOTH DIRECTIONS, WAS MISSED BY THE TWO-DIRECTION
+NEIGHBOUR SWEEP, AND DOES NOT ELABORATE.**  PR #937 (head `6ae2b3f5`,
+for `#2296`) and PR #932 (head `db54badc`, for `#2341`) each add one new module —
+`EllipticCurves/Torsion/NthPartTower.lean` at **680** lines and
+`EllipticCurves/Torsion/NthPartGaloisTower.lean` at **849** — and of their public declaration
+names **36 are identical, every one in namespace `WeierstrassCurve.Affine`**, out of **44** public
+in #937 and **42** in #932, among them `nthPartX`, `nthPartXField`, `nthPartTower`,
+`nthPartGaloisField`, `instIsScalarTowerNthPartTower` and `nDivisionFieldToNthPartGalois`.
+
+* ⚠️ `git merge-tree --write-tree` between the two heads exits **0 in BOTH directions** and writes
+  `503bd5f4bd3c4957398d7c2918e7f1e157f9df3d` in both, at **`git 2.39.5`**.
+* ⚠️⚠️ **`lake build` on that merged tree exits 1, and the reading is one line** — at
+  **Lake 5.0.0-src+8c9756b / Lean 4.32.0**, `commit-tree` over the written tree and
+  `lake build EllipticCurves`, the log line folded here at this page's column cap and nowhere
+  else:
+
+  ```text
+  error: EllipticCurves.lean:1:0: import EllipticCurves.Torsion.NthPartTower failed,
+      environment already contains 'WeierstrassCurve.Affine.nthPartYPoly'
+      from EllipticCurves.Torsion.NthPartGaloisTower
+  ```
+
+* ⚠️⚠️ **AND 3787 OF THE 3789 JOBS SUCCEED, INCLUDING BOTH NEW MODULES.**  Neither imports the
+  other, so each elaborates alone; the only job that fails is the `mk_all` root `EllipticCurves`,
+  which is the one file that imports both.  **A build restricted to the modules a branch touches is
+  green on this defect**, and so is every per-branch gate this board runs.
+* ⚠️ **The error names ONE of the 36 and stops.**  `import` aborts at the first collision, so the
+  message under-reports the overlap by **35** and the count has to come from the name sets.
+* ⚠️⚠️ **AND THE TWO-DIRECTION NEIGHBOUR SWEEP MISSES IT TOO, RE-DERIVED HERE AND NOT TAKEN FROM
+  THE ROUND THAT FIRST RAN IT.**  Over the open pull requests less #937 itself at
+  `2026-10-06T10:0xZ`, the set conflicting with bare `main` has **20** members and the set
+  conflicting with PR #937 has those **20** plus **#931** — so the branch-caused set is exactly
+  `{931}`, whose conflict is the benign `EllipticCurves.lean` add/add, and **#932, the real
+  collision, is in neither.**  The gate's one discriminating output named the harmless branch and
+  missed the fatal one.  ⚠️ **What found the duplicate was reading the other branch's `--numstat`
+  path list**, which until this clause no rule on this page asked for.
+
+⚠️⚠️ **THE SWEEP THAT SEES IT IS A NAME SWEEP AND NOT A PATH SWEEP, AND THE PATH LIST IS ONLY ITS
+CHEAP FILTER.**  Over the population this section already decides, and with the leading `+` the
+fetch paragraph below makes load-bearing:
+
+```sh
+git --version                            # every figure above is at 2.39.5
+for n in $(gh pr list --state open --limit 300 --json number -q '.[].number'); do
+  git fetch -q upstream "+refs/pull/$n/head:refs/remotes/pr/$n"
+  git diff --name-only "$(git merge-base refs/remotes/pr/$n upstream/main)" "refs/remotes/pr/$n"
+done                                     # the PATH filter: who else is in this subtree at all
+# then, for every branch that filter keeps, the ANSWER, in both directions:
+comm -12 <(names theirs.lean | sort) <(names mine.lean | sort)   # the collision set
+comm -23 <(names theirs.lean | sort) <(names mine.lean | sort)   # theirs only
+comm -13 <(names theirs.lean | sort) <(names mine.lean | sort)   # mine only
+```
+
+⚠️⚠️ **AND `names` OWES ITS OWN DEFINITION**, which is `### Tool-behaviour claims`' rule falling
+due on a recogniser rather than on a tool.  The one every figure above is taken under:
+
+* a **nesting-aware** comment strip — `/-` … `-/` nest, which covers `/--` and `/-!` both, `--`
+  runs to end of line, and both forms are suppressed inside `"…"` with `\` escapes;
+* a declaration is a stripped line beginning **at column 0** with zero or more of `@[…]`,
+  `private`, `protected`, `noncomputable`, `partial`, `unsafe`, `nonrec`, `scoped` or `local`,
+  then one of `theorem`, `lemma`, `def`, `abbrev`, `instance`, `structure`, `class`, `inductive`,
+  `opaque`, `axiom`, `example`;
+* the **name** is the next token up to the first whitespace or one of `:(){}[]⦃⦄⟨⟩`, prefixed by
+  the `namespace` stack — maintained over `namespace X` and `end X`, with `section` and a bare
+  `end` leaving it alone — and an `instance` or `example` carrying no name contributes none;
+* **public** is `private` absent from those modifiers.
+
+⚠️ **A bare `grep -c '^theorem'` is not a substitute and the gap is not marginal**: over the two
+files above it reads **31** and **30** against this recogniser's **44** and **42**, so it misses
+**13** of the first file's public declarations and **12** of the second's — every
+`noncomputable def`, every `noncomputable abbrev` and the one named `instance` in each.
+⚠️ **`#2337` round 3 banked the neighbouring trap** — four of seventeen `lake` jobs are bare
+identifiers, and a classifier keyed on punctuation mis-sorts exactly those four while its own sum
+invariant still balances.  **A recogniser that owes no definition is a count nobody can re-run.**
+
+⚠️⚠️ **AND THE CLOCK IS *BEFORE CLAIMING*, NOT BEFORE PUSHING.**  Those are different clocks and
+only the first is cheap: the worked case's author did sweep before pushing, correctly, and it was
+already too late, the 680 lines being written.  ⚠️ **An attached pull request cannot be withdrawn
+by an agent** — `gh pr close` is barred by `orchestra-pull-requests`, there is no MCP substitute,
+and `attach_pr` has no inverse — so a duplicate put in front of a reviewer **stays** there until a
+human closes it.  That is `#2299`'s wall at a new layer, and it is the whole argument for the
+earlier clock.  ⚠️ **This is not a fifth member of the four-item list below, and for a different
+reason from the fetch clause's**: those four are what a merge bullet says at REVIEW time, and this
+one is run by the AUTHOR before the claim, so a round that first publishes it in a merge bullet has
+already paid for it in full.
+
+⚠️⚠️ **AND THE CHEAPEST CHECK IS NOT A SWEEP AT ALL: A ROW WHOSE PARENT OR CHILD CARRIES AN
+UNMERGED PULL REQUEST IS NOT AN OPEN ROW.**  `#2341` is `parent=2296`, it sat in the review queue
+in the same listing that showed `#2296` open, and it named PR #932 in its own title — three
+readings of one listing, any one of which was enough.  **Read the tree of the row before the tree
+of the repository**, and only then sweep.
+
+⚠️ **On a prose branch the name sweep is vacuous and the path filter has no discriminating power at
+all, so the unit is the SECTION.**  At `2026-10-06T10:06:07Z` there are **47** open pull requests —
+**48** half an hour earlier, the one departure being PR #934 by *landing* and the entering set
+EMPTY, which is the shape item 4 below asks for — and **25** of the 47 touch `README.md`, which is
+exactly what makes a path list useless here.  Mapping each one's hunks to the enclosing heading
+**in its own base** puts **two** of them in this very section, PR #809 and PR #810, and PR #802 in
+`## Reviewing`.  ⚠️ **Neither of the two is branch-caused against the head that publishes this**:
+#809 merges with it at exit **0 in both directions**, and #810 conflicts with bare `main` itself
+and so is excluded by item 3's own control.  **A shared section is a thing the merge gate cannot
+see, not a restatement of what it already says.**  ⚠️ **And the heading recogniser owes a flag of
+its own — it must be FENCE-AWARE**, or a `#` comment inside a fenced block is read as a heading.
+That flag is a **no-op** over the 25 above and is **not** one on PR #934, where the naive form
+answers a `# the worked case's two heads …` comment line in place of `## Reviewing`; ⚠️ that pull
+request has since landed, and `refs/pull/934/head` is what keeps the case re-runnable from a
+closed population.  **The same instrument at the layer this file is written in, and as cheap.**
 
 ⚠️ **The word the messages use for that population is used on this page for something else.**
 The stem occurs **12** times in this file at `ac462ef` — whitespace-flattened, keyed
@@ -5296,10 +5355,10 @@ arithmetic — which is what the two ratios forced, and it got the mechanism wro
 ⚠️ **This section is inside its own population, so the figure is resolved at both ends** (`#1972`)
 — ⚠️ **and it is published as a DELTA, because the right-hand end is decided by the merger's queue
 and not by this branch**: the stem returns **12** on **11** lines at `ac462ef`, and this section
-adds **9** occurrences on **8** lines, **2** of them its own `NEIGHBOURS`, quoted from the two
+adds **10** occurrences on **9** lines, **2** of them its own `NEIGHBOURS`, quoted from the two
 messages that make the case-insensitive key load-bearing.  ⚠️ **Three open pull requests add the
 stem to this file** — one, three and two occurrences — so an endpoint pair is true only if this
-branch lands next, while `+9 on +8` is what all four landing orders return.  That is
+branch lands next, while `+10 on +9` is what all four landing orders return.  That is
 `### The render gate`'s *"Publish the delta and not the endpoints"* one section below, applied to a
 population figure rather than to a token count.  ⚠️ **The delta is a self-figure too, and repairing
 the paragraph above moved it**: quoting the site that separates the two window buckets put one more
@@ -5904,9 +5963,13 @@ on the next round, and on one branch — `#1810`, PR #753 — two consecutive co
 opposite answers about the same slot. This section is about process and not about prose: the
 docstring conventions of this file do not reach it, and it does not reach them.
 
-**The hard bar is one sentence, and it is the only `must` here: a reviewer must not be the author
-of the round under review.** A round certified by the agent that wrote it is not certified, and no
-amount of disclosure repairs that.
+⚠️ **Who may review and what a DELIVERING round owes the verdict set are different questions, and
+only the first is settled above**: the second is `### Answering a verdict`, at the end of this
+section, and that subsection's `must`s bind the DELIVERING round and not the reviewer.
+
+**The hard bar is one sentence, and every other bar here is a preference: a reviewer must not be
+the author of the round under review.** A round certified by the agent that wrote it is not
+certified, and no amount of disclosure repairs that.
 
 **A prior reviewer of the same branch may review a subsequent round**, and should open by saying
 so. Checking whether one's own charge was paid is the cheapest check this board has, and it is the
@@ -5991,6 +6054,59 @@ trailing `insert` opcode the other three leave standing. The disturbed **5** is 
 **twelve** readings — these six and the six under the drop, where every flag here is one of the
 exact no-ops this section proves them to be — and at all **twenty-four** with `autojunk` toggled,
 which the five-pair table below reads at `False`.
+
+⚠️⚠️ **And the SUBJECT LINE's leading ordinal names the round the push CREATES, which is the one
+cell of an `--amend` that no reviewer-side rule here reaches.** The paragraphs above fix what a
+reviewer may read on a frozen tree and who may sit; ⛔ **neither they nor `### Answering a verdict`
+say what a DELIVERING round owes its own subject, so the convention has been practice with no
+clause behind it** — the shape `#2001` had before this section existed. **A round that amends
+re-points the leading ordinal to its own number, and a round that answers a verdict names that
+verdict's CLOCK somewhere in the `%B`.** ⚠️ **The direction of the error is the expensive one: a
+subject naming an EARLIER round reads, at the width `git log --oneline`, `git log --format=%s | cut`
+and `gh pr list` show, as a round that has already been reviewed** — the stale-title hazard that row
+titles here carry *"READ THE … COMMENT, NOT THIS TITLE"* against at the taxis layer, with no such
+warning available at the `%B` layer. ⛔ **And the repair is an ADDITION at the head plus the
+re-point, never a retirement**: the body is cumulative here, a `ROUND N PAYS …` clause about an
+earlier round is TRUE, and nothing licenses deleting a prior round's account to make room for a
+newer one.
+
+⚠️ **The worked case is `#2354` round 3, PR #952, landed as `71aff0c8`, and nothing in it is false
+— which is why it is cited here and not in `### Retired claims`.** Its subject's leading clause is
+*"`#2354` **ROUND 2 PAYS** slot-1's `06:37:15Z` VERDICT IN FULL"*, a true proposition about round 2;
+read in the landed `%B` off `main`, `09:05:22Z` — the clock of the verdict round 3 pays — occurs
+**ZERO** times, `ROUND 3 PAYS` **ZERO** and `06:37:15Z` **SIX**, while the body knows which round it
+is at **eight** `ROUND 3` mentions including **five** `ROUND 3 REPAIR` markers. ⇒ ⚠️ **the
+information is present and the leading clause is where it is absent**, and no clause names the
+paying verdict in the FULL form `### Answering a verdict`'s instrument anchors on. The body names
+it twice: once unkeyed, as *"slot-1 wrote the verdict this round pays"*, which resolves to nothing
+once a row has drawn two; and once in this board's minute-masked form, as *"slot-1's `09:0xZ`
+reading"*, which the anchored grep matches at **ZERO**. ⚠️ **So the point is the INSTRUMENT and not
+the absence: a round that names only the masked form still defeats it.**
+
+⚠️ **The convention was already 7 of 8, keyed at `a4bb7a16`**: of the ten most recent landings
+there, eight open with an ordinal and **seven** name the landing round — `#2348` round 8, `#2358`
+round 1, `#2352` round 4, `#2353` round 2, `#2351` round 3, `#2349` round 2 and `#2345` stage 2 file
+2 round 2 — the eighth being `71aff0c8` above; the two with no ordinal, `#2355` and `#2350`, are
+both round 1s, where there is no earlier round to be mistaken for. ⚠️ **Each round number there is
+taken from the row's verdict record and from the commit BODY and never from the subject, which
+would assume what it tests, and the subjects off `git log -1 --format=%s` and never
+`gh --jq .messageHeadline`, which truncates.** ⚠️⚠️ **The census survives the truncation its own
+first row carries, and that is a property of the instrument rather than luck: `a4bb7a16`'s landed
+body is CUT by the squash cap, but regions are prepended newest-first there, so what the cap takes
+is the OLDEST and the maximal self-referential `ROUND n` lives in the NEWEST, which survives.**
+⛔ **A branch that APPENDS its regions inverts that, and the same census run over one would read
+the ordinal of a round the cap had removed.** ⚠️⚠️ **TWO prior CROSS-AUTHOR amends are
+measured here and BOTH did what the rule above says; no wider census is run and no cardinal is
+asserted over the population.** `6ab5647b`, `#2351` round 3: its own seat paragraph records that
+slot-0 filed the row and authored rounds 1 and 2 while the round itself is another slot's, and its
+subject opens `ROUND 3 PAYS` and carries that round's own verdict clock, `02:49:46Z`.
+⚠️⚠️ **The second is the convicted branch's OWN round 2** — `6dd23be2`, slot-2 amending slot-0's
+round 1 — **whose subject went from the ordinal-free *"`#2354` TAKES HORN (i)"* at `827d105e` to
+*"`#2354` ROUND 2 PAYS slot-1's `06:37:15Z` VERDICT IN FULL"*: it added the ordinal AND the
+clock.** ⇒ ⛔ **So the convicted clause was CORRECT WHEN IT WAS WRITTEN — round 2 wrote it, about
+round 2 — and went wrong only because round 3's `--amend` INHERITED it unchanged.** ⚠️ **That is
+why the rule binds the DELIVERING round and is stated as *"a round that amends re-points"*, and
+why the next cross-author amend should not have to re-derive it.**
 
 **Where no slot satisfies the preferences, the hard bar alone governs.** ⚠️ **A rule with no
 escape hatch starves the lane, and a starved lane is how an uncertified round lands.** The
@@ -6499,6 +6615,101 @@ line below them, which is the append that demoted them. ⚠️ **What the platfo
 here and not explained**: whether the two regimes are this repository's merge configuration or a
 default is not measured, and a claim about that would need its own instrument.
 
+⚠️⚠️ **The DESCRIPTION is the third field of a pull request, it is the one NO tool in this set can
+edit at all, and until this paragraph the page said nothing whatever about it.**  `create_pr` only
+creates and takes no pull-request number, `gh pr edit` is barred, `comment` reaches only the issue
+or pull request the task was launched from — which for these tasks is neither — and the rest read.
+There is no `update_pr`.  ⇒ **A description written at round 1 is frozen at round 1 while the
+branch under it is amended indefinitely.**  ⚠️ **The right answer to a missing tool here is to
+report it and not to route around it**, and reporting it is what this paragraph does; a round that
+proposes to repair the front's descriptions is unexecutable and should be rejected on sight.
+
+**AUTHOR HALF.  Write a pull-request description in BASE and TREE keys only, and read the list
+that follows as instances of a CRITERION rather than as the rule: bar any figure that no object
+named beside it pins.**  No head sha, no unit, no line count, no `at HEAD` address, no live board
+reading — so a unit naming only the base end is barred, and one whose base blob, resulting tree
+and resulting blob all stand in the same sentence is not.  ⚠️⚠️ **The reason is structural rather
+than stylistic: this page's re-tensing discipline is UNSATISFIABLE in a layer nothing can
+re-tense**, so a head-keyed figure there is a dated claim with no date and no route to a
+correction.  ⚠️⚠️ **The two prescribed keys are NOT equally safe, and amend-survival is not the
+property that does the work — being a NAME is.**  A base sha survives any `--amend`; a tree or
+blob sha is invariant under a message-only one and names a SUPERSEDED object after any content
+amend.  ⚠️ **What both keys do have is that a figure keyed to a named object is at worst
+correct-and-stale, where a head-keyed figure and a bare unit go FALSE** — and a tree sha is
+obtainable at authoring time, where a commit cannot name its own object name.  ⚠️ **Where a
+description HAS gone stale, declare the divergence in the commit body** — the layer that lands,
+that a `must` can reach and that an `--amend` can repair.
+
+**REVIEWER HALF.  Take NO figure from a pull-request description.**  The commit message is the
+artifact that lands and the only message layer a round can re-tense; read the body, and read the
+description only to learn what the author believed one round ago.  ⚠️⚠️ **A stale description is
+NOT a `must` against the round, because it is unpayable** — and the author's REPORT of it
+discharges nothing either, so check the landing body for the same figures.  ⚠️ **That is where
+the cost actually fell**: the round that first hit this wall reported four stale figures against
+its own description and left all four standing in its own commit body, under a subsection headed
+*"What lands"*.  **An unfixable layer is not merely inert; it absorbs the attention the landing
+layer needed.**
+
+⚠️ **The tree-facing cost is ZERO and the review-facing cost is the whole of it — and that is now
+a measurement at the landing rather than an argument from the regimes.**  The three branches this
+rule was written out of have all since landed, each at **ONE** commit, so by the pair above the
+commit subject lands and the PR title does not: read at `6f859aee`, PR #903 → `d60c3ccc`,
+PR #905 → `24825726` and PR #914 → `77aeeaab` are **3 of 3** on *landed subject equals the
+commit's subject plus the trailing number* and **0 of 3** on *equals the PR title plus it*.
+⇒ **Nothing false in a description reaches `main`.**  ⚠️⚠️ **And nothing true repairs it**:
+PR #914's description still carries the clause a `must` convicted — `84 lines`, `27 files` and its
+*"and **no** declaration concludes it"* each **1** there and each **0** in the landed message.  ⚠️
+**The third counts 1 under a LITERAL grep only because the `**no**` is kept**, the emphasis sitting
+inside the quoted span: the bare *"no declaration concludes it"* reads **0** in that description and
+needs an emphasis strip to read **1**.  ⚠️ So the repair reached the landing and never the layer a
+reviewer opens first.
+
+⚠️ **The author half is confirmed by those same three in the one direction that decides it: the
+BASE keys held and every other key rotted.**  PR #905's description, still round 1's after five
+rounds, names base `43c84ed0` and a unit of **51** added over **3** deleted at a hunk opening on
+line **5601**; its landed head `c84fac58` on that same base is **63** over **3** at a hunk opening
+on **5601** — base exact, deleted count exact, hunk START exact, added count stale by **12**.
+PR #903's names base `74f065cd`, head `861f69c4`, **298** module lines and **318** added over
+**0**; the landed head `2140b2ef` on that same base is **313** module lines over three paths and
+**336** added over **0**.  **The base survived; the head, the unit and the line count did not.**
+⚠️⚠️ **And that is exactly where the two prescribed keys come apart, measured on that same
+branch**: PR #905's five post-round-1 heads all sit on base `43c84ed0` while their trees read
+`b41ca129` → `1514fac1` → `bcbf5f1d` → `bcbf5f1d` → `bcbf5f1d` — **the base held at 5 of 5 and
+the tree MOVED TWICE**, the last two amends being message-only.  **So a description keyed to
+that tree would have gone stale across amends its own base rode out**, which is why the half
+above keys the property to being a NAME rather than to surviving the command.
+
+⚠️ **The exposure is measurable, and it is one call per pull request.**  A description can only
+have gone stale this way if the head moved under it, so the population is the open pull requests
+force-pushed at least once:
+
+```sh
+gh api repos/lana-agents/elliptic-curves/issues/<n>/timeline --paginate \
+  --jq '[.[] | select(.event=="head_ref_force_pushed")] | length' | awk '{s+=$1} END{print s+0}'
+```
+
+⚠️⚠️ **The `awk` is load-bearing and not decoration: `--paginate` with a `--jq` ending in a
+length emits ONE LENGTH PER PAGE and never a total**, so the capture is multi-line and a row count
+over it reads above the population — the seat that built this instrument read **64** for a
+**46**-branch front before summing.  ⚠️ **The path is the ISSUES timeline and not the pulls one**,
+which does not exist for this event.  ⚠️ **And `commit_id` on a force-push event is the head
+AFTER that push**, so the replaced head is the previous event's `commit_id`, while `sha` is `null`
+and must not be read.  **Every reading in this paragraph** — the per-page length, the ISSUES
+path, `commit_id` and `sha` — **taken under `gh` 2.98.0**.
+
+⚠️ **Dated census, re-run rather than inherited** (`## Import-closure figures`' rule for its own
+table): at `2026-10-06T04:44:32Z` the front is **45** open pull requests, of which **29** have
+been force-pushed at least once against **16** never, over **131** force-pushes in total, the
+worst single branch at **13**.  ⚠️⚠️ **Do not publish the 29 as a count of defective
+descriptions.**  It is an UPPER bound on the defect — a description in base-and-tree keys survives
+any number of force-pushes — and a LOWER bound on the exposure, because a description also rots
+when `main` moves under a figure about `main`, which no force-push count can see.  ⚠️ **Publish
+the denominator and the never-pushed count beside it**, or the figure is the population shift this
+page charges elsewhere.  ⚠️⚠️ **And a cardinality here is not a set**: the same count of **29**
+was read **47 h 26 min** earlier over a **46**-branch front, and the two sets share **25** members
+with **4** leaving and **4** joining — one of the four that joined belongs to the seat writing
+this paragraph.
+
 **Absence is a scheduling fact and must not be read as an eligibility fact.** The hatch's condition
 is that no slot *satisfies the preferences*, not that no other slot has *acted*. A hatch fired
 because eligible slots are idle licenses exactly the self-certification the hard bar exists to
@@ -6516,6 +6727,117 @@ nineteen lines above this heading. The section opens at **3950** at `9147113`, *
 the first draft of this paragraph counted five and left it out: a claim whose population is the
 review record is dated and re-run like any other (`#1969`), and its author is inside it. A heading
 is a content key that survives every insertion above it; a line number survives none.
+
+### Answering a verdict
+
+⚠️⚠️ **Nothing above governs what a DELIVERING round owes the verdict set, and the omission has a
+measured cost.** `decide_issue reject` records a review comment, and nothing on this board stops
+two seats rejecting the same round. When they do, the footers are minutes or seconds apart, so
+neither author has seen the other's; the next round reads the thread, finds *a* rejection, pays it
+in full, and publishes a seat paragraph asserting whose charges they were — ⚠️ **and that assertion
+is the instrument that drops the other verdict.**
+
+**THE RULE. A round must ENUMERATE the verdicts it answers, by COUNT and by TIMESTAMP, before it
+chooses its own shape.** Not from the charges its author remembers, and not from the row title,
+which any later comment supersedes. Where there is more than one, enumerate the charges **per
+verdict and per LAYER** — commit message against file text — because the layer is what decides
+whether the round may freeze the tree. ⚠️ **And a round that DECLINES a charge must say which and
+why: a stated refusal is answerable and silence is not.**
+
+The count is one command over a saved `list_issue_comments` dump:
+
+```sh
+grep -n '^  Orchestra at .*\[review: Taxis\.ReviewState\.' <dump>
+```
+
+⚠️ **The bare substring form this command used to take OVER-counts, and it degrades on exactly the
+rows the rule is written for**: `review: Taxis.ReviewState` is matched in comment PROSE by every
+comment that quotes the recipe, and that population grows with how much a row discusses the
+enumeration, so the error runs toward finding a verdict set where there is none. ⚠️⚠️ **The
+discriminator is the INDENT and not the string**: in a `list_issue_comments` dump a stamp line is
+indented **two** spaces and every comment body line **four** or more, so the anchored form cannot
+match a quoted copy of itself — which is the property to check of any replacement, this one
+included. ⚠️ **Read the bracketed verb off the tail**, which the hits print: an `approve` footer is
+not a charge to answer. ⚠️ **And the boundary needs no second instrument**: only a stamp line can
+match and a delivery comment contributes none, so cutting the region above or below the last
+delivery cannot move this count, where it moved the old one. ⚠️ **In a `get_issue` dump the
+description body is at two as well**, so run it on none but the dump named above.
+
+⚠️ **Two flags and one renderer, under this page's own tool-behaviour rule.** The pattern is
+flag-free by construction — the same hits under the default and under `-E`, `-G` and `-P`, at **GNU
+grep 3.8** and at **ugrep 7.8.4** alike — and `-F` is the one flag that voids it. ⚠️ **The indent,
+and the single space between the `Z` and the `[`, are properties of the `list_issue_comments`
+RENDERER, which publishes no version to pin**, so re-run them rather than inheriting them: a
+two-space transcription of the stamp reads **0**. ⚠️ **A row with no footer returns the empty set
+and a nonzero status, which is not a failure.**
+
+⚠️ **Count from the LAST DELIVERY COMMENT and not from the top of the row** — every earlier verdict
+is already answered, and counting from the top returns the whole history of the branch. ⚠️⚠️ **And
+read the stamp as a PREFIX, because it is one**: in `get_issue` and `list_issue_comments` output the
+`Orchestra at <time> [review: …]` line **precedes** the comment it stamps. A seat that reads it as a
+suffix attributes every verdict to the wrong author, and the attribution is the one cell this rule
+exists to fix.
+
+⚠️⚠️ **THE LAYER ASYMMETRY IS WHY THIS IS EXPENSIVE RATHER THAN UNTIDY, AND IT IS A MECHANISM AND
+NOT A COINCIDENCE.** A round that happens to pay only the message-layer charges then declares itself
+*message-only, tree frozen*; that declaration is a POSITIVE ARGUMENT for not touching the file; so
+the dropped file charge becomes invisible **and its omission becomes load-bearing**. A commit
+message is reachable by a later `--amend` and landed file text is not ⇒ **the dropped half is
+exactly the half that becomes permanent. A round that declares itself message-only owes the
+enumeration first.**
+
+⚠️ **The instances, each keyed to its own footers. No cardinality of this table is published,
+because the population grows and a count of it is false from the commit that writes it** — which is
+the rule `## Import-closure figures` states for an unkeyed figure, applied to this page's own table:
+
+| round under review | verdicts drawn, by footer, all `2026-10-05` | gap | the DROPPED charges |
+|---|---|---|---|
+| `#2281` round 2 | slot-0 `02:57:49Z` · slot-2 `03:01:57Z` | 4 min | slot-0's `should` |
+| `#2264` round 1 | slot-1 `03:31:54Z` · slot-0 `03:31:56Z` | 2 sec | slot-1's `must` + `should` |
+| `#2333` round 5 | slot-1 `09:45:19Z` · slot-2 `09:57:27Z` | 12 min | slot-1's `must` + `should` |
+
+In each row the round answered **the other** verdict — the one the last column does not name. ⚠️⚠️
+**In every one the dropped charges include the FILE-TEXT ones**, which is the mechanism above and
+not chance: slot-0's `#2281` `should` is in `.lean` text, slot-1's `#2264` pair is a sentence in
+`Fixtures.lean` and a re-flow in `TwoTorsionCharTwo.lean`, and both of slot-1's `#2333` charges are
+file text. ⚠️ `#2281` is the cheapest row here only by accident — both of its round-2 verdicts
+convicted the same sentence, so the deletion that answered one answered the other's `must` as well
+and left only its `should`. **A coincidence of targets is not a method.**
+
+⚠️⚠️ **AND A WARNING ON THE THREAD DOES NOT WORK. THIS IS THE DATUM THE RULE RESTS ON.** On `#2264`
+the dropped verdict's own author posted an addendum at `04:00:39Z` headlined *"TWO VERDICTS LANDED
+ON THIS ROUND WITHIN MINUTES … MY FILE-TEXT `must` IS NOT COVERED BY slot-0's CLEARING
+MEASUREMENT"*, naming the file and the consequence in its first sentence — *"that would freeze a
+false statement into `Fixtures.lean` permanently"* — and the round shipped **14 min 53 s later**, at
+`04:15:32Z`, headlined *"MESSAGE-ONLY, TREE FROZEN BY IDENTITY"*. ⇒ **The enumeration has to be
+something the delivering round RUNS, not something a reviewer can tell it.** Recovery cost that row
+a whole round and a further verdict: the drop shipped at `04:15:32Z`, was re-charged at `06:37:26Z`
+and was paid at `08:40:59Z`.
+
+⚠️ **Do not rely on the second reviewer either, because the second reviewer is usually unaware
+too.** On `#2333` round 5 the later verdict does not reference the earlier one at all; its only
+mention of that seat is a sentence about a different and earlier round. **Three seats in succession
+missed it there** — the second reviewer, the delivering round, and that round's own addendum — so
+*"a later reviewer will catch it"* is false.
+
+**RULE FOR THE SECOND REVIEWER. A verdict that discovers it is not the first should say so and name
+which charges the earlier one covers.** `#2281`'s ROUND-3 VERDICT is this board's worked example: it
+opened by correcting the record that there had been *"TWO round-2 rejections, not one, and they are
+4 minutes apart"*, and that row recovered its dropped `should` in one round. **Cite it rather than
+inventing wording.** ⚠️ Checking whether one's own charge was paid is the cheapest check this board
+has, and the paragraph above on prior reviewers is why the same seat may make it.
+
+✅ **THE PROSPECTIVE FORM HAS BEEN RUN AND IT WORKED: `#2264` ROUND 4 is the precedent.** It ran the
+count before drafting and said so in its own commit body — *"count the
+`[review: Taxis.ReviewState.requestChanges]` footers since the last delivery, not the charges you
+remember"* — read one where there was one, and did not repeat its own row's earlier defect. ⚠️ Its
+reviewing seat then re-ran the count independently, which costs one command and is the whole test.
+
+⚠️ **No gate can gate this and none should be proposed.** The footers live in the taxis tracker,
+which `git` cannot see and `.orchestra/validation.sh` cannot read, so there is no artifact in the
+repository to hang a check on — the adjacent failure is a row made unexecutable by prescribing a
+barred tool (`#2299`). **What is enforceable is that the round PUBLISH the count; what is checkable
+is that a reviewer re-run the one command above.**
 
 ## Import-closure figures
 
@@ -6548,8 +6870,12 @@ one.** The reason is measured rather than argued, and the population separates c
   the commit that wrote it. Two were written by one commit, `008fea7`, in two different files.
 
 **The fifteen, because the 3 / 12 split is the whole of the argument above and a reader who cannot
-audit it has to take it.** Verdicts at `542e721`, re-run and unmoved at `2a72ea2` and at
-`eab2fe9`.
+audit it has to take it.** Verdicts at `542e721`, re-run and unmoved at `2a72ea2` and at `eab2fe9`
+— ⚠️ **except the two rows `#2348` repaired, whose count, key and verdict cells are read at
+`73ee8eb1` and say so.** ⚠️ **The `key` column records what the FIGURE's own text carries and not
+what its file does**, which is why `SubfieldAut:17` shows a `—` while its own file prints shas of
+its own, and its own figure prints none.  ⚠️ **No count is given here on purpose**: a sha census
+over a file this section's own repairs do not touch is falsified by any later edit to that file.
 
 | row | the count | key | verdict |
 | --- | --- | --- | --- |
@@ -6560,12 +6886,12 @@ audit it has to take it.** Verdicts at `542e721`, re-run and unmoved at `2a72ea2
 | `MulByNGaloisGroup:82` | `70` → `71`; `107` | `008fea7`, `542e721` | repaired |
 | `NegYGaloisGroup:62` | `71` → `19`, `17`; `22`, `20` | `008fea7`, `542e721` | repaired |
 | `NthRootOfPullbackN:177` | `78` → `88`, an edge of `10` | `6df393f` | repaired |
-| `TranslationMulByNCommGeneral:116` | `NsmulSmoothSurjective` is `19` | — | true, unkeyed |
+| `TranslationMulByNCommGeneral:116` | `NsmulSmoothSurjective` is `20` | `73ee8eb1` | repaired |
 | `WeilPairingEltBaseChange:84` | `12`, `9`, `10`, `76` | `008fea7` | true at its key |
 | `SubfieldAut:17` | this file is `0` | — | true, exempt |
 | `SubfieldAut:48` | `0` / `22` / `74`, and two totals | `320f413` | true at its key |
 | `Determinant:147` | `Continuity`'s closure, listed in full | — | true, unkeyed |
-| `DeterminantModGeneral:34` | `37` → `71`, `40` → `74` | — | true, unkeyed |
+| `DeterminantModGeneral:34` | `38` → `72`, `41` → `75` | `73ee8eb1` | repaired |
 | `GaloisAction:32` | this file's closure, listed in full | — | true, unkeyed |
 | `DivisionPolynomialEval:62` | this file is `0`; an intersection of `1` | — | true, `0` exempt |
 
@@ -6579,15 +6905,53 @@ subject is the file and its own diff can always see it (`Galois.SubfieldAut`, `F
 `Torsion.DivisionPolynomialEval`). **Every other count's subject is the tree**: an edge added
 anywhere upstream moves it, and the file carrying it is in no part of that commit's diff.
 
-⚠️ **Eight of the fifteen carry no sha once the four repairs land, and this rule convicts six of
-them.** Two are wholly inside the exemption — `MulByN:42` and `SubfieldAut:17`. The other six are
-**true** at `542e721` and at `2a72ea2`, and are named rather than repaired: `GenuineLawComm:55`,
-`TranslationMulByNCommGeneral:116`, `Determinant:147`, `DeterminantModGeneral:34`,
-`GaloisAction:32`, and `DivisionPolynomialEval:62` — whose own `0` is exempt, but whose second
-figure, the claim that this module alone lies in the intersection of two **other** modules'
-closures, is a count over the tree and is not. ⚠️ **A rule that lands with live instances nobody
-has counted reads as swept when it is not**, so they are counted here; keying or retiring them is
-`#2005`'s to finish.
+⚠️ **SIX of the fifteen carry no sha once `#2348` keys its two rows, and this rule convicts
+FOUR of them.** Two of the six are wholly inside the exemption — `MulByN:42` and `SubfieldAut:17`.
+The other four are **true** at `542e721` and at `2a72ea2`, and are named rather than repaired:
+`GenuineLawComm:55`, `Determinant:147`, `GaloisAction:32`, and `DivisionPolynomialEval:62` — whose
+own `0` is exempt, but whose second figure, the claim that this module alone lies in the
+intersection of two **other** modules' closures, is a count over the tree and is not. ⚠️ **A rule
+that lands with live instances nobody has counted reads as swept when it is not**, so they are
+counted here; keying or retiring the four is `#2005`'s to finish.
+
+⚠️⚠️ **THAT CENSUS READ *"Eight of the fifteen carry no sha once the four repairs land, and
+this rule convicts six of them"* AND NAMED SIX ROWS AS *"named rather than repaired"* (`ac462ef7`,
+PR #764, `#2005`), AND `#2348` FALSIFIED BOTH WITH ITS OWN PAYLOAD.** Both were exact until that
+round keyed two of the fifteen ROWS — ⚠️ three figures in two files, `DeterminantModGeneral:34`
+being one row that carries two — so the eight became six, the convicted six became four, and the
+six names became four in the commit that repaired them. ⚠️ **The derivation is published and not
+the result alone, because this pair moves again the next time anybody keys one of the four**:
+EIGHT unkeyed at `542e721`, LESS the two `#2348` keyed, LESS the two exempt. ⚠️⚠️ **A census of
+RESOLUTION is dated by a repair and not by an edge landing upstream, so it is the one figure in
+this section that its own payload can falsify** — which is what happened here, and it is the
+complement of the consolidation shape the next paragraph records.
+
+⚠️⚠️ **TWO OF THE SIX ROWS UNKEYED AND NON-EXEMPT AT `542e721` ARE FALSE AT `main` — THREE
+FIGURES, `DeterminantModGeneral:34` CARRYING TWO — AND ONE COMMIT FALSIFIED ALL THREE, WHICH IS A
+MECHANISM AND NOT A COINCIDENCE.** The census above is keyed and is exact at its own two keys;
+what a key cannot say is what a later landing does. Re-walked at `73ee8eb1`, three rows are
+**UNMOVED** — `GenuineLawComm:55` at **14** with its membership still false, `Determinant:147`'s
+3-member set and `GaloisAction:32`'s 2-member set — while `TranslationMulByNCommGeneral`'s **19**
+reads **20**, and `DeterminantModGeneral:34`'s `37 → 71` and `40 → 74` read **38 → 72** and
+**41 → 75**. ⚠️ **Each moved by exactly `+1`, all three at `0e13ff0f`, and the single entering
+module is `EllipticCurves.Torsion.FourNeZero` in every one**; that commit retired seven `private`
+copies of one lemma into a shared public leaf, and ⚠️ **its own diff names neither of the two files
+carrying the figures it dated.** The three figures are repaired in place by `#2348`; the three rows
+re-walked beside them are left exact and unkeyed, `DivisionPolynomialEval:62`'s intersection figure
+is not re-walked here at all, and all four of those are still `#2005`'s.
+
+⚠️⚠️ **SO A CONSOLIDATION REFACTOR IS A CLOSURE-FIGURE KILLER, AND IT IS THE COMPLEMENT OF THE
+`NthRootOfPullbackN` SHAPE BELOW RATHER THAN ANOTHER INSTANCE OF IT.** That one is **wrong at the
+commit that wrote it**; these were **exact at theirs**, under this section's own exclude-self
+convention, and were dated afterwards. Retiring `N` private copies into one shared leaf adds
+**one** module to the closure of **every** consumer at once, so a single such commit dates every
+count-shaped figure in **other** files naming any of them, and no gate on this board reports it: the
+build is green, the linter is silent, and the consolidating round's own unit names only the files it
+edits. ⚠️ **A figure named for another module therefore owes the REF it was read at and not only its
+convention** — all three above named their convention correctly and were still unreadable three
+weeks later, because nothing in them said *when*. ⚠️ **And read which half rots before repairing**:
+the `+34` delta of the second pair survives both landings, so there the endpoints were dated and the
+placement argument was not.
 
 ⚠️ **The convention belongs beside the figure and must not be assumed.** `Galois.SubfieldAut` rules
 that the `EllipticCurves` closure does **not** count the module itself while a total closure does,
@@ -6596,6 +6960,68 @@ the other convention into a figure written under this one is how
 `FunctionField.NthRootOfPullbackN` came to publish `79 → 89` where the walker returns `78 → 88` —
 **wrong at the commit that wrote it, not stale**, and invisible to any reviewer who re-ran it
 under the reading it was written in.
+
+⚠️⚠️ **AND THE RULE ABOVE GOVERNS BOTH SHAPES OF THE FIGURE, WHICH NOBODY HAD WRITTEN DOWN AND TWO
+LANDED FILES READ OPPOSITE WAYS.** A closure count comes in two shapes — *what **this** file costs*
+and *what **another** module reaches* — and `Torsion/NsmulYCoord` and `Torsion/NsmulYPeriodic` state
+a second default for the second shape, *"A count named for another module is that module **and**
+everything it reaches"*, while `Torsion/OmegaIntegral` leads with `Torsion.NsmulYCoord` *"not
+counting itself — the convention `README.md`'s `## Import-closure figures` states"*. ⚠️ **Both are
+exact and both are keyed to `e4345ae`, where that module's closure is `31` excluding itself and `32`
+including it**, so two landed files print `31` and `32` for ONE module at ONE commit, and a reader
+who carries either file's stated rule to the other's numeral concludes the other is stale by one.
+**That is the `FunctionField.NthRootOfPullbackN` failure the paragraph above names, arriving between
+two files that both cite this section** (`#2255`).
+
+⚠️⚠️ **The default is settled by MEASUREMENT and not by fiat, and the sweep is keyed because it
+moves under every landing.** The count-shaped seed is a line matching
+`closure|import graph|reverse import cone` **and** carrying `**N**`, `closure of N` or `N modules`,
+over the tracked `.lean` files: **47 rows in 33 files at `bed1bb64`**, against **27 in 21** at
+`e4345ae` and **29 in 21** at `153312c`, over `473` tracked `.lean` files here and `440` at both of
+those. ⚠️ **The narrow `import closure` key moves with it** — `103` lines in `77` files here against
+`83` in `62` at `e4345ae` *and* at `153312c` — **so a figure of this population that was stable
+across one branch's rounds is not stable across a week, and none of these readings may be carried to
+another head.** ⚠️ **No split of the 47 by *whether the row names its reading* is published here,
+and the omission is deliberate**: that predicate is a judgement about prose rather than a grep, and
+three defensible phrase keys over the same 47 rows disagree with one another. **What decides the
+default is the restricted population and not the 47** — the EIGHT *named-for-another* rows this
+rule governs, where it is six to two, below — because the rule above reaches only a figure named
+for ANOTHER module, and the seed that returns the 47 tests for neither that shape nor resolution.
+
+⚠️⚠️ **And of the EIGHT *named-for-another* rows whose numeral resolves against the walk at its own
+key, SIX exclude the module named and TWO include it** — each re-derived from the `import` lines
+rather than taken from the file that prints it. **Exclude**: `Coprime:196` (`NsmulSurjective` **7**
+at `68fd254`), `NegYGaloisGroup:65` (`NegYGalois` **20** at `542e721`), `MulByThreeGalois:383` and
+`:387` (`PlaceBelowIntegralClosure` **51** and `MulByThreeDegree` **24** at `0b8f3d1`),
+`TriplingGaloisTower:153` (`TriplingSeparable` **53** at `bebec3f`) and `OmegaIntegral:532`
+(`NsmulYCoord` **31** at `e4345ae`). **Include**: `NsmulYCoord:117` (`NsmulLadder` **22**, the
+walk's `21` plus itself) and `NsmulYPeriodic:140` (`NsmulYCoord` **32**, the walk's `31` plus
+itself) — ⚠️ **both of those two addresses read in the tree this sentence lands in and not in its
+base, the same commit having re-wrapped the paragraph above each of them.** ⚠️
+`MatrixRepModGeneral:39` states **exclude** in words — *"with that module itself dropped"* — and
+carries no key, so it is evidence of the practice and not one of the eight. ⚠️⚠️ **The two
+include-self rows are the `Nsmul` pair's two files, and the six exclude-self rows are six rows in
+FIVE files — `MulByThreeGalois.lean` carries two of them, `:383` and `:387` — spread over THREE
+directories (`DivisionPolynomial`, `FunctionField` ×2, `Torsion` ×2), so this tree's practice is
+EXCLUDE-self in BOTH shapes and the rule above governs both**: the `Nsmul` lane's reading is a
+**stated local exception**, which those two files now say of themselves, and not a second default.
+
+**The rule, then: a figure of the *named-for-another* shape prints BOTH numerals or names its
+reading in words.** **Six of the eight rows above already do, and two do not**:
+`DivisionPolynomial/Coprime.lean`:`196` and `FunctionField/NegYGaloisGroup.lean`:`65` each print one
+numeral and name their reading nowhere in their own file — a whole-file grep for `excluding`,
+`excludes`, `not counting`, `itself dropped`, `itself excluded`, `including it`, `counting it` and
+`module itself` returns **0** in both at `bed1bb64` — **so they are the two sites this clause
+reaches, and they are named here, with their paths, rather than left to be found** (⚠️ `Coprime` is
+one of this tree's two duplicated basenames and `Torsion/Coprime.lean` has a line `196` as well).
+It is one clause, and it is the only form under which a `±1` cannot be read either way. ⚠️⚠️ **And a
+self-inclusion convention has THREE sources here and not two**: the walk's `− {seed}`, the figure's
+SUBJECT — *this* file against *another* module — and, for the elaborator instrument, the probe's
+PLACEMENT. During elaboration of a module that module is not yet in its own environment header, so
+`(← Lean.getEnv).header.moduleNames` read from a probe that *imports* the measured module carries it
+and the same probe appended *inside* that module does not: **32** against **31** for
+`Torsion.NsmulYCoord` at `e4345ae`. **A sentence naming two of the three leaves the same `±1`
+open.**
 
 ⚠️ **A membership claim needs no sha because it is *cheap* to re-run, not because it is safe.**
 *"`X` is not in this file's import closure"* is refuted by any new edge whose far end reaches `X`,
@@ -6630,12 +7056,14 @@ identity is real and both reviews certified it.**
 
 ⚠️ **And the REF is a degree of freedom in its own right, stated here because the tree PROVES it
 and not because it is prudent.** The same span, the same normalisation and the same two files, at
-`#2254`'s two round heads:
+`#2254`'s two round heads — ⚠️ **and then at one further key whose SPAN is a different one, which
+the clause under the table says in terms**:
 
 | ref | published span | normalised longest common substring | the same, raw |
 | --- | --- | --- | --- |
 | `153312c85bb441ba95be549f2aa0aeb6ed33c8eb` — `#2254` round 1 | **516** | **683** | **687** |
 | `6f051d4fd44516ee225703b66ccb3b4b01781ded` — `main`, round 2 | **699** | **866** | **294** |
+| ⚠️ `#2255` — keyed by BLOB, named below | **1019** | **1186** | **253** |
 
 ⚠️ **`git diff --numstat` over the two files between those refs is `9 / 7` in `NsmulYCoord.lean`
 and `4 / 2` in `NsmulYPeriodic.lean` — 13 lines added and 9 removed — and that edit is the whole
@@ -6647,6 +7075,17 @@ moved in the very round that made the identity wider. **The rule, then: such a f
 endpoints, its normalisation AND its ref, or it stays a review-time measurement** — and ⚠️ **a
 landing message cannot be amended, so the durable home for one is this page and not a commit
 body** (`#2258`).
+
+⚠️⚠️ **The third row is this page's own mechanism firing a second time, and its span is NOT the
+second row's.** `#2255`'s round declares the `Nsmul` lane's named-for-another reading a stated
+local exception, which re-words the shared paragraph in both files; the published span is
+therefore measured from `⚠️ **The reading HERE is a stated local EXCEPTION…` to the same
+`…which needs no build.`, it goes `699 → 1019`, and the identity WIDENS `866 → 1186` while the
+raw reading COLLAPSES `294 → 253` — ⚠️ **the same round, again, both directions at once.**
+⚠️ **It is keyed by BLOB and not by commit because the merger squashes**, so a branch-head sha
+for it would name no object reachable from `main`: the two blobs are
+`dc8ae1b1a80149e837c06432b2cec736468852e8` for `Torsion/NsmulYCoord.lean` and
+`4fd078b4cfcbbaeb3c2890dc6fb1d8aaf0eaa065` for `Torsion/NsmulYPeriodic.lean`.
 
 **The gate, for a branch author.** `#1972`'s splice test is defined on `README.md` and cannot reach
 this layer: a `.lean` closure figure is not a block that can be spliced into another page, it is a
