@@ -1,5 +1,11 @@
+/-
+Copyright (c) 2026 LANA Project. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: LANA Project
+-/
 import EllipticCurves.Basic
 import EllipticCurves.DivisionPolynomial.Coprime
+import EllipticCurves.DivisionPolynomial.PsiModFour
 import EllipticCurves.Fixtures
 import EllipticCurves.FormalGroup.AdditionLaw
 import EllipticCurves.FormalGroup.AdditionLawUnit
@@ -97,6 +103,8 @@ import EllipticCurves.FunctionField.LocalRingUnit
 import EllipticCurves.FunctionField.MatrixRepDeterminantCharacter
 import EllipticCurves.FunctionField.MatrixRepDeterminantCharacterN
 import EllipticCurves.FunctionField.MulByNComposition
+import EllipticCurves.FunctionField.MulByNCoordinateRing
+import EllipticCurves.FunctionField.MulByNCoordinateRingGalois
 import EllipticCurves.FunctionField.MulByNDegreeGeneral
 import EllipticCurves.FunctionField.MulByNDegreeTower
 import EllipticCurves.FunctionField.MulByNFibre
@@ -113,6 +121,7 @@ import EllipticCurves.FunctionField.MulByNTranscendence
 import EllipticCurves.FunctionField.MulByNXCoordFormula
 import EllipticCurves.FunctionField.MulByNXCoordRatFunc
 import EllipticCurves.FunctionField.MulByNYCoordFormula
+import EllipticCurves.FunctionField.MulByThreeCharFree
 import EllipticCurves.FunctionField.MulByThreeDegree
 import EllipticCurves.FunctionField.MulByThreeEndomorphism
 import EllipticCurves.FunctionField.MulByThreeExtensionFinite
@@ -349,6 +358,7 @@ import EllipticCurves.TateModule.DeterminantThree
 import EllipticCurves.TateModule.Free
 import EllipticCurves.TateModule.FreeGeneral
 import EllipticCurves.TateModule.FreeThree
+import EllipticCurves.TateModule.FreeThreeCharTwo
 import EllipticCurves.TateModule.GaloisAction
 import EllipticCurves.TateModule.GeneralLinearGroup
 import EllipticCurves.TateModule.Image
@@ -371,6 +381,7 @@ import EllipticCurves.TateModule.MatrixRepGeneral
 import EllipticCurves.TateModule.MatrixRepMod
 import EllipticCurves.TateModule.MatrixRepModGeneral
 import EllipticCurves.TateModule.MatrixRepThree
+import EllipticCurves.TateModule.MatrixRepThreeCharTwo
 import EllipticCurves.TateModule.OpenKernel
 import EllipticCurves.TateModule.OpenKernelGeneral
 import EllipticCurves.TateModule.PadicInverseLimit
@@ -405,6 +416,7 @@ import EllipticCurves.Torsion.Finite
 import EllipticCurves.Torsion.FourNeZero
 import EllipticCurves.Torsion.HalvingExtension
 import EllipticCurves.Torsion.HalvingGaloisTower
+import EllipticCurves.Torsion.HasXCoordFormulaCharFree
 import EllipticCurves.Torsion.Multiplicative
 import EllipticCurves.Torsion.NDivisionField
 import EllipticCurves.Torsion.NetVieta
@@ -412,7 +424,10 @@ import EllipticCurves.Torsion.NormEDSHomogeneous
 import EllipticCurves.Torsion.NsmulLadder
 import EllipticCurves.Torsion.NsmulLadderOmega
 import EllipticCurves.Torsion.NsmulLadderOmegaStep
+import EllipticCurves.Torsion.NsmulLadderOmegaStepDvd
+import EllipticCurves.Torsion.NsmulLadderOmegaStepNum
 import EllipticCurves.Torsion.NsmulOrder
+import EllipticCurves.Torsion.NsmulOrderCharFree
 import EllipticCurves.Torsion.NsmulSmoothSurjective
 import EllipticCurves.Torsion.NsmulSurjective
 import EllipticCurves.Torsion.NsmulYCoord
@@ -428,8 +443,10 @@ import EllipticCurves.Torsion.OmegaDivisionPolynomial
 import EllipticCurves.Torsion.OmegaIntegral
 import EllipticCurves.Torsion.OmegaNumerator
 import EllipticCurves.Torsion.OmegaOnCurve
+import EllipticCurves.Torsion.OmegaOnCurveCharFree
 import EllipticCurves.Torsion.OmegaPairCoprime
 import EllipticCurves.Torsion.OmegaThree
+import EllipticCurves.Torsion.OmegaThreeCharFree
 import EllipticCurves.Torsion.OmegaTwo
 import EllipticCurves.Torsion.OmegaUniversal
 import EllipticCurves.Torsion.PrimaryBasis
@@ -446,6 +463,7 @@ import EllipticCurves.Torsion.ThreeTorsion
 import EllipticCurves.Torsion.ThreeTorsionCharThree
 import EllipticCurves.Torsion.ThreeTorsionSplitCertificate
 import EllipticCurves.Torsion.ThreeTorsionStructure
+import EllipticCurves.Torsion.TorsionCountCharFree
 import EllipticCurves.Torsion.TriplingCoords
 import EllipticCurves.Torsion.TriplingGaloisTower
 import EllipticCurves.Torsion.TriplingSeparable
@@ -457,6 +475,7 @@ import EllipticCurves.Torsion.TwoTorsion
 import EllipticCurves.Torsion.TwoTorsionCharTwo
 import EllipticCurves.Torsion.TwoTorsionHalvingSquare
 import EllipticCurves.Torsion.TwoTorsionOrder
+import EllipticCurves.Torsion.TwoTorsionOrderCharFree
 import EllipticCurves.Torsion.TwoTorsionSplittingField
 import EllipticCurves.Torsion.WardHalving
 import EllipticCurves.Torsion.WardR1
