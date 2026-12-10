@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 The Elliptic Curves formalisation contributors. All rights reserved.
+Copyright (c) 2026 LANA Project. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: The Elliptic Curves formalisation contributors
+Authors: LANA Project
 -/
 import EllipticCurves.Fixtures
 import EllipticCurves.FunctionField.MulByNInertia
@@ -689,9 +689,16 @@ Every branch's proof consumes it — `natDegree_ΨSq` needs the leading coeffici
 (`ord_mulByNEndo_genX_nonneg`, `ord_mulByNEndo_genX_neg`), `mulByNEndo_genX_eq_ΦDivΨSq` and
 `mulByNEndo_genY_eq_omegaY` take it, and the `P = O` branch inherits it from the pole count — and
 the *statement* asserts nothing about any order.
-⚠️ **This paragraph used to read *"`((n : ℤ) : F) ≠ 0` is **not** removable and is not an artefact
+⚠️ **This paragraph used to read** *"`((n : ℤ) : F) ≠ 0` is not removable and is not an artefact
 of the route: at `n = char F` the pole order at infinity is `-2n` or `-2n²` rather than `-2` and
-`e_∞ = 1` is false"*.  Both facts are true and **neither is about this statement.**  What
+`e_∞ = 1` is false"*, ⚠️ **with `not` emphasised inside the quoted span**, which is where that
+emphasis used to be recorded and is why this paragraph did not render: `**not**` paired with
+itself, leaving the `**` that opened the sentence with no partner, so `markdown-it` printed it as
+two literal asterisks and the framing lost its bold entirely.  ⚠️ **The words of the quotation are
+unchanged and only the recording of its emphasis moved**, which is the choice
+`EllipticCurves.FunctionField.MulByNInertia` leaves open in terms — *"recorded inside the span or
+named outside it"*, fidelity and not form — and here the render is what decides it (`#2191`).
+Both facts are true and **neither is about this statement.**  What
 `EllipticCurves.FunctionField.MulByNPlaceComposition` records against
 `ramificationIdxN_none_of_ne_zero` is that `e_∞ = 1` fails; `comapProjPointN_none_of_ne_zero` — the
 branch consumed here — carries no falsity claim at `n = char F` and never has.  ⚠️ Indeed
@@ -850,8 +857,18 @@ done** — `comapProjPointN_projPointOfPoint_of_ne_zero` above, with the case an
   closed point of `n • P` to vanish, so it needs the `y`-half too.  That is `omegaY`
   (`EllipticCurves.Torsion.NsmulYCoord`) and `mulByNEndo_genY_eq_omegaY`
   (`EllipticCurves.FunctionField.MulByNYCoordFormula`), which is the **one import this file gained**
-  (`155 → 156` modules in its transitive closure; **nothing imports this file**, so no other
-  module's closure moves at all).
+  (`155 → 156` modules in its transitive closure, which is still exact at `ac462ef`).
+  ⚠️ **The clause beside that figure used to read *"nothing imports this file, so no other module's
+  closure moves at all"*, and it has gone false since.**  It was exact at `135f257`, the commit
+  that wrote it — nothing named this file in an `^import` line and its reverse import cone was
+  empty, both apart from the root aggregator — and at `ac462ef` that cone is **4** modules apart
+  from the root, `PullbackPrincipalityN`, `WeilPairingFunctionN`, `WeilPairingNondegenerateN` and
+  `WeilPairingPerfectN`, each of whose closure the gained import does move.  ⚠️ **The count that
+  falsifies the clause is a cone count and the direct one is `1`**: only `PullbackPrincipalityN`
+  names this file in an `^import` line, and the other three reach it through that one
+  (`…PerfectN → …FunctionN → …NondegenerateN → PullbackPrincipalityN`).  A reverse-cone claim is
+  falsified by an edit to a file this one does not name, so it keeps a ref or it rots, and it says
+  which of the two relations it counts (`README.md` `### Import-closure membership`).
   The module docstring above says of the `ωₙ` formula that *"nothing below consumes it"*; that
   sentence was true when written and `ord_mulByNCoordHom_YClass_pos` is what makes it false.
 * ⚠️ **Also unnamed**: the affine `n`-torsion branch needs `Φₙ` and `ΨSqₙ` to have no common root,
@@ -910,7 +927,7 @@ theorem card_fibre_comapProjPointN_projPointOfPoint (h2 : (2 : F) ≠ 0) (h3 : (
   classical
   haveI := W.finite_torsion_of_smooth h2 h3 hn hfac
   haveI := Fintype.ofFinite (W.torsion n)
-  obtain ⟨P, hP⟩ := exists_nsmul_eq_of_smooth h2 hn hfac S
+  obtain ⟨P, hP⟩ := exists_nsmul_eq_of_smooth hn hfac S
   refine le_antisymm (card_fibre_comapProjPointN_le_sq h2 h3 hn hfac h _) ?_
   have hcard : Fintype.card (W.torsion n) = n ^ 2 := by
     rw [← Nat.card_eq_fintype_card, card_torsion_eq_sq_of_smooth h2 h3 hn hfac]

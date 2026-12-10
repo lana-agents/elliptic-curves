@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 The Elliptic Curves formalisation contributors. All rights reserved.
+Copyright (c) 2026 LANA Project. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: The Elliptic Curves formalisation contributors
+Authors: LANA Project
 -/
 import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Basic
 import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
@@ -34,31 +34,134 @@ Weierstrass curves in general should be stated in terms of them.
 `ℚ` and over `AlgebraicClosure ℚ` (and, at four sites, over a finite field), so a definition taking
 `[CommRing R]` serves every base at once and one definition replaces a whole column of copies.
 
-**One `IsElliptic` instance per curve, over `[Field F] [CharZero F]`.** Each of the five
-discriminants — `64`, `−27`, `−432`, `2304`, `−4096` — is a nonzero integer, so characteristic zero
-is the exact hypothesis, and it covers the `ℚ` and `AlgebraicClosure ℚ` sites with a single
+**One `IsElliptic` instance per CHARACTERISTIC-ZERO curve, over `[Field F] [CharZero F]`.** Each
+of the discriminants `64`, `−27`, `−432`, `2304`, `−4096` is a nonzero integer, so characteristic
+zero is the exact hypothesis, and it covers the `ℚ` and `AlgebraicClosure ℚ` sites with a single
 instance rather than one per base type.
 
-⚠️ **The finite-field certificates are deliberately NOT served here, and there are FOUR of them.**
-`EllipticCurves.FunctionField.NegYGaloisGroup` certifies over `ZMod 2` on purpose — its curve
-docstring records that `negYAlgEquiv_ne_one` is exactly what would fail for `y² = x³ + …` in
-characteristic `2` — and `EllipticCurves.FunctionField.NegYGalois`,
-`EllipticCurves.FunctionField.NegYInvolution` and `EllipticCurves.FunctionField.MulByNDegreeTower`
-do the same over `ZMod 2`, `ZMod 2` and `ZMod 5`. In full, so that no sweep has to rediscover it:
+⚠️ **One curve below is deliberately outside that bullet and carries NO `IsElliptic` instance
+anywhere in the tree.** `y2AddXYEqX3AddC` is the `a₁ ≠ 0` ordinary family `⟨1, 0, 0, 0, c⟩`, whose
+whole purpose is characteristic `2`; its discriminant is `−c − 432c²`, which is **not** a nonzero
+integer and is `c` itself where `2 = 0`, so `[CharZero F]` is the wrong hypothesis for it and no
+instance of any shape can be found by `inferInstance` at an unknown `c`. ⚠️ **Its ellipticity is
+therefore a hypothesis-taking `theorem` — `isElliptic_y2AddXYEqX3AddC`, stated here and in terms of
+`(2 : F) = 0` and `c ≠ 0` — and the paragraph below about finite-field CERTIFICATES is untouched by
+it**: what that paragraph says is not served here is an `instance` over a finite base, and this
+curve has none.
+
+⚠️ **The finite-field certificates are deliberately NOT served here, and this paragraph no longer
+says how many there are.** `EllipticCurves.FunctionField.NegYGaloisGroup` certifies over `ZMod 2`
+on purpose — its curve docstring records that `negYAlgEquiv_ne_one` is exactly what would fail for
+`y² = x³ + …` in characteristic `2` — and `EllipticCurves.FunctionField.NegYGalois`,
+`EllipticCurves.FunctionField.NegYInvolution`, `EllipticCurves.FunctionField.MulByNDegreeTower`,
+`EllipticCurves.Torsion.TwoTorsionCharTwo`, `EllipticCurves.Torsion.ThreeTorsionCharThree` and
+`EllipticCurves.Torsion.ThreeTorsionSplitCertificate` do the same over `ZMod 2`, `ZMod 2`,
+`ZMod 5`, `ZMod 2`, `ZMod 3` (twice) and `ZMod 7`.
+
+⚠️ **This sentence carried a numeral — *"there are FOUR of them"* from `0db45cd` (2026-09-01,
+`#1380`, PR #528) — and `#2105` retires it rather than bumping it, because the numeral went stale
+while `#2105` was in review.** Measured and not asserted, by the recogniser below: the population
+is `4` at `ee48553` (this branch's first base), `5` at `ebb8735` (2026-09-28T05:51:55Z, `#2228`,
+PR #820), `7` at `ceb5db9` (2026-09-29T04:49:29Z, `#2241`, PR #825) and `8` with this commit — two
+falsifications in 23 hours, neither by anything that touched this file, and one of them already an
+ancestor of the base this branch was rebased onto. A numeral standing over a list is falsified by
+whatever next extends the list, and nothing in this repository re-checks one.
+
+⚠️ **The rows are generated, not remembered.** Every one of them is the same three lines,
+
+```
+private instance : C.IsElliptic := by
+  rw [WeierstrassCurve.isElliptic_iff, isUnit_iff_ne_zero]
+  decide +kernel
+```
+
+so
+
+```
+grep -rn -B1 'rw \[WeierstrassCurve.isElliptic_iff, isUnit_iff_ne_zero\]' \
+  --include=*.lean EllipticCurves/ |
+  grep 'private instance' | grep -v '^EllipticCurves/Fixtures.lean'
+```
+
+returns exactly them, in one command, at any ref. ⚠️ **The last filter is not cosmetic and is the
+reason this paragraph prints the command rather than a number: the fenced block above is itself a
+match**, so without it the command returns `9` against the tree's `8`. That is `#2244`'s
+phantom-`import` class in a second spelling — a docstring line is indistinguishable from source to
+every walker this board writes, and a recogniser published beside its own example is the one place
+it is guaranteed to bite. ⚠️ **That recogniser is sharp only after `#1408`**: at `0db45cd` it
+returns **133** under both forms, because every non-vacuity block then declared its own instance
+and the single `[CharZero F]` instance below is what collapsed the characteristic-zero ones. What
+survives is, at every ref measured above, exactly the finite-base rows, and that is a measurement
+and not a derivation: `decide` is not what excludes `ℚ` — `#1408` is. In full at this commit, as
+a snapshot of what that command returns and not as a census:
 
 * `FunctionField/NegYGaloisGroup.lean`, `exampleCurveNegYGalois`, `⟨0,0,1,0,0⟩`, over
   `exampleFieldNegYGalois`;
 * `FunctionField/NegYGalois.lean`, `exampleCurveChar2`, `⟨0,0,1,0,0⟩`, over `ZMod 2`;
 * `FunctionField/NegYInvolution.lean`, `exampleCurveTwo`, `⟨0,0,1,0,0⟩`, over `ZMod 2`;
-* `FunctionField/MulByNDegreeTower.lean`, `exampleCurveFive`, `⟨0,0,0,-1,0⟩`, over `ZMod 5`.
+* `FunctionField/MulByNDegreeTower.lean`, `exampleCurveFive`, `⟨0,0,0,-1,0⟩`, over `ZMod 5`;
+* `Torsion/TwoTorsionCharTwo.lean`, `y2AddYEqX3 (ZMod 2)`, `⟨0,0,1,0,0⟩`, over `ZMod 2`;
+* `Torsion/ThreeTorsionCharThree.lean`, `curveSS`, `⟨0,0,0,-1,0⟩`, over `ZMod 3`;
+* `Torsion/ThreeTorsionCharThree.lean`, `curveOrd`, `⟨0,1,0,0,-1⟩`, over `ZMod 3`;
+* `Torsion/ThreeTorsionSplitCertificate.lean`, `exampleCurveSeven`, `⟨0,0,0,0,2⟩`, over `ZMod 7`.
 
-All four prove `IsElliptic` by `decide +kernel`. ⚠️ `NegYGalois` and `NegYGaloisGroup` are two
-different files with near-identical names, both in `FunctionField/` and both certifying over
-`ZMod 2`; the quotation above belongs to `NegYGaloisGroup`, and `exampleFieldNegYGalois` is that
-file's own `private abbrev` for `ZMod 2`.
+⚠️ **The `TwoTorsionCharTwo` row is the one that shows why the numeral had to go, and this file is
+where it should have been noticed.** Its curve is *this module's own* `y2AddYEqX3`, applied to
+`ZMod 2`; only the instance is local, because the instance below is stated over `[CharZero F]` and
+`ZMod 2` is not one — and that file's docstring says so, quoting this paragraph's then-current
+*"All four prove `IsElliptic` by `decide +kernel`"* back at it while not being added to the list it
+quotes. So the row carries no `: Affine (ZMod` ascription at all, which is precisely the shape the
+paragraph below warns against grepping for. ⚠️ **It landed at `ebb8735`, an ancestor of this
+branch's base, so it was missing from this list before any rebase moved anything, and the review
+that convicted the numeral counted SEVEN and not EIGHT for exactly the same reason.**
+
+⚠️ **`Torsion/ThreeTorsionSplitCertificate`'s finite base is forced rather than chosen**:
+`Torsion.ThreeTorsionStructure`'s two `_of_splits` hypotheses are jointly unsatisfiable over `ℚ`
+for every elliptic curve, so no rational fixture can certify them and the base has to contain a
+primitive cube root of unity. That file's *"Why the base is `ZMod 7` and not `ℚ`"* section carries
+the argument and marks it classical and load-bearing for nothing; its `## What is *not* here`
+carries only a redirect to it.
+⚠️ `NegYGalois` and `NegYGaloisGroup` are two different files with near-identical names, both in
+`FunctionField/` and both certifying over `ZMod 2`; the quotation above belongs to
+`NegYGaloisGroup`, and `exampleFieldNegYGalois` is that file's own `private abbrev` for `ZMod 2`.
+
+⚠️ **The near-misses, recorded so that the next sweep does not keep re-finding them as rows.**
+`Torsion/TriplingSurjective.lean`'s `curveChar2` and `Torsion/TwoTorsionCharTwo.lean`'s
+`curveOrdinaryCharTwo` are the two the sweep keeps re-finding, and neither is a row above:
+`curveChar2` declares no `IsElliptic` at all, and `curveOrdinaryCharTwo` is polymorphic in its
+base, with its `IsElliptic` a hypothesis-taking `theorem` rather than an instance. ⚠️ Only the
+second still writes its own curve down, and it says so in terms, *"It belongs in
+`EllipticCurves.Fixtures` and is here instead"*. ⚠️ **Both are still DECLARED where they sit**, and
+`curveChar2` is `Torsion/TriplingSurjective.lean`'s own `private def` with `Fixtures`' curve as its
+body: what `#2345` stage 2 moved is the body and not the declaration. ⛔ **Retired, from this
+paragraph's own earlier text, and the clause was false rather than partial** — it is a universal
+over the two declarations the sentence names and one of them falsifies it, so `### Retired claims`
+binds and a qualification in place would not have done: *"are local finite-base fixtures declared
+for the reason this paragraph gives"* is false of `curveChar2` since `#2345` stage 2, whose curve is
+*this module's own* `y2AddXYEqX3AddC` at `c = 1` with no instance at all, local or otherwise — the
+shape `Torsion/NsmulSmoothSurjective.lean`'s `curveClosureCharTwo` below already has, one base in.
+**They are inside the subject of the first sentence and outside
+the recogniser**, which is the third reason the numeral could not be maintained: it was never
+stated which of the two populations it counted, and the two differ.
+`Torsion/ThreeTorsionStructure.lean`'s `curveAlgClosureCharTwo` and
+`Torsion/NsmulSmoothSurjective.lean`'s `curveClosureCharTwo` are private `IsElliptic` instances in
+characteristic `2` as well, and are **not** near-misses of the same kind: their base is
+`AlgebraicClosure (ZMod 2)`, which is not a finite field, and neither proves `Δ` a unit by
+`decide`, which is why the recogniser does not see them. ⛔ **Retired, from this paragraph's own
+earlier text, and the clause was false rather than partial** — it is a universal over the two
+curves the sentence names and one of them falsifies it, so `### Retired claims` binds and a
+qualification in place would not have done: *"both go through `linear_combination` and
+`isUnit_one`"* was true of both while each file proved its own `Δ`, and is false of
+`curveClosureCharTwo` since `#2345` stage 2, whose curve is *this module's own* `y2AddXYEqX3AddC`
+at `c = 1`, with only the instance local — the `TwoTorsionCharTwo` shape above, one base further
+out. ⚠️ **No tactic name replaces it, on purpose** — the surviving reason the recogniser misses
+both is the `decide` clause, and a proof route named here is a route the next consolidation
+falsifies again. `FunctionField/FunctionFieldGaloisDescent.lean` uses `y2AddYEqX3 (ZMod 2)` too
+and rules itself out in terms, in its own `### Non-vacuity`.
 
 ⚠️ **Each row is a file plus a declaration name and carries NO line number, on purpose. Do not add
-them back.** The rows did carry `file.lean:NNN`, and three of the four went stale in one commit.
+them back.** The rows did carry `file.lean:NNN`, and three of the four this list then had went
+stale in one commit.
 The `#1373` sweep added a single `import` line to the top of each of the 98 files it migrated, so
 every line above such a file's `section Nonvacuity` block moved by `+1` and everything below it by
 that block's own delta: `393 → 391`, `468 → 466`, `281 → 282`, while `NegYGaloisGroup` — the one
@@ -76,17 +179,61 @@ count is a historical measurement and is pinned precisely so that it is *not* co
 current tree; an address is worth only what it resolves to. Do not read *"the numbers must not be
 corrected"* as covering anything in this list.
 
-Those bases are not of characteristic zero, so the instances below do not apply, and the missing
-piece is an import: `Mathlib.FieldTheory.Finite.Basic` is what supplies `Field (ZMod p)` and makes
-their `decide +kernel` proofs go through (checked, both directions). It is **not** imported here,
-because this module is imported across the library and pulling a finite-field file into every one
-of those import closures to serve four certificates is the wrong trade. **Those four keep their
-local fixtures**, and a later sweep should not "finish the job" by deleting them: they are the only
-positive-characteristic non-vacuity evidence on the `negY` front.
+Those bases are not of characteristic zero, so the instances below do not apply. ⚠️ **The module
+that supplies `Field (ZMod p)` is `Mathlib.Algebra.Field.ZMod`**: it is where `ZMod.instField` is
+declared, read with `Environment.getModuleIdxFor?` and not by grepping for the instance.
+`Mathlib.FieldTheory.Finite.Basic` only `public import`s that module, so it is a route and not the
+source — and **neither of the two is in this module's import closure**, read from
+`Environment.header.moduleNames` and not from `import` lines.
 
-⚠️ **How that list came out one row short, because the same mistake is easy to repeat.** A grep for
-`: Affine (ZMod` finds three of the four and misses `NegYGaloisGroup`, whose base is spelled through
-an abbreviation; filtering on file names instead finds a different three. Enumerate every
+⚠️⚠️ **An earlier form of this paragraph named `Mathlib.FieldTheory.Finite.Basic` as what supplies
+the instance and called that *"checked, both directions"*.  That is retired, and the
+counter-examples are named rather than counted**: each of these proves a `decide +kernel`
+finite-field fact with `Mathlib.FieldTheory.Finite.Basic` **absent** from its closure, reaching
+`Field (ZMod p)` through `Mathlib.Algebra.Field.ZMod` instead — `FunctionField/NegYInvolution`,
+`Torsion/ThreeTorsionCharThree`, `Torsion/TriplingSurjective`, `Torsion/TwoTorsionCharTwo`.  In
+full at this commit, as a snapshot of what the walk returns and not as a census.  The walk is
+`(← getEnv).header.moduleNames` under `import <mod>`, one module at a time, over the modules whose
+`decide +kernel` occurrences survive a nesting-aware comment strip.  ⚠️⚠️ **That mask is part of
+the instrument and not a refinement of it.**  A raw `grep -rl 'decide +kernel' EllipticCurves/`
+returns **eleven** files where the masked reading returns **nine**, and the two it adds carry the
+string in prose only: this module itself, and `Torsion/ThreeTorsionStructure`, whose docstring says
+in terms that *"no form of `decide` is available here"* and which already names the unmasked reading
+as the wrong one — `8` occurrences in `6` files masked against `13` in `7` unmasked at `e4345ae`.
+⚠️ **And membership needs the finite-field conjunct read on code lines too.**
+`Torsion/ThreeDivisionFieldProper`'s one code-level `decide +kernel` discharges `IsElliptic` for a
+curve over `ℚ`, and that file carries `ZMod` on no code line at all, so it is not a witness here
+either.  ⚠️ For both of those modules the closure conjunct does hold —
+`Mathlib.FieldTheory.Finite.Basic` absent and `Mathlib.Algebra.Field.ZMod` present, at
+`header.moduleNames` — so what fails is the `decide +kernel` reading and never the import one.
+
+⚠️⚠️ **And the import cost this paragraph used to refuse was priced against the wrong module.  The
+right one costs a single module, and that module is itself**: at Mathlib rev `81a5d257`,
+`cl(Mathlib.Algebra.Field.ZMod) \ cl(this module)` is exactly `{Mathlib.Algebra.Field.ZMod}`, so
+every other member of that closure is already here.  The heavier route is heavier **by
+containment** and not by any measured gap — `cl(Mathlib.Algebra.Field.ZMod)` is a subset of
+`cl(Mathlib.FieldTheory.Finite.Basic)` with the difference empty.  What the heavier route would
+add here is exactly `Mathlib.Algebra.Field.ZMod`, `Mathlib.Data.Nat.Prime.Int`,
+`Mathlib.Data.ZMod.ValMinAbs` and `Mathlib.FieldTheory.Finite.Basic`.
+
+⚠️ **So the import cost is withdrawn as the reason, and the reason that stands is the evidence.**
+The import is **necessary and not sufficient**: the instances below sit in `section CharZero` under
+`variable [Field F] [CharZero F]`, and `ZMod p` is not of characteristic zero, so every
+finite-field row would still need an instance of its own — which is exactly what its local fixture
+is.  **They keep their local fixtures**, and a later sweep should not "finish the job" by deleting
+them: the rows in `FunctionField/` are the only positive-characteristic non-vacuity evidence in
+that directory, and `ThreeTorsionSplitCertificate`'s row is the only non-vacuity evidence of any
+characteristic for the `n = 3` structure theorem. ⚠️ **Do not read the one-module price as an
+invitation to add the import and delete them.**
+
+⚠️ **How that list came out rows short, twice, because the same mistake is easy to repeat.** A grep
+for `: Affine (ZMod` misses `NegYGaloisGroup`, whose base is spelled through an abbreviation, and
+misses `TwoTorsionCharTwo`, whose curve is one of this module's own definitions applied to `ZMod 2`
+and so carries no type ascription at all; filtering on file names instead finds a different subset.
+⚠️ **That cell read *"finds three of the four"* and *"a different three"* from `0db45cd`
+(2026-09-01, `#1380`, PR #528) until this commit, and it is dropped for the same reason the numeral
+above it is** — a count of what a recogniser returns is falsified by whatever extends its
+population, exactly as the list above is. Enumerate every
 `private … : Affine … := ⟨…⟩` in the tree, resolve each base through its own file's `abbrev`s, group
 by the resolved base, and read **every** group — do not grep for the shape you expect. The same
 recipe is what gives the counts quoted above, and running it is how the `(2 : F) ≠ 0` tally below
@@ -189,10 +336,23 @@ are true; what is downstream is that instance's *address*, and the instance itse
 `baseChange`, `map` and `IsElliptic` — all Mathlib, all already in this module's closure.
 
 ⚠️ **What `#1408` did not change**: no `#916` certificate, no statement and no proof term. Root
-`lake build EllipticCurves --wfail` is green at the same job count as before, and the four
+`lake build EllipticCurves --wfail` is green at the same job count as before, and the
 positive-characteristic certificates listed at the top of this docstring are untouched — they are
-`IsElliptic` over `ZMod 2` / `ZMod 5`, not base changes, and the instance below does not serve
-them.
+`IsElliptic` over a finite base, not base changes, and the instance below does not serve them.
+⚠️ **This sentence read *"the four positive-characteristic certificates listed at the top of this
+docstring"* and *"`IsElliptic` over `ZMod 2` / `ZMod 5`"* from `6012496f` (2026-09-01, `#1408`,
+PR #538) until this commit**, and both cells are dropped rather than bumped. The phrase *"listed at
+the top of this docstring"* is a definite description that resolves against the list above, so both
+cells moved whenever that list did. ⚠️ **It is the same falsification as at the list itself and at
+its grep cell, but two sections away** — those two sit under the design section
+(`## The design, and the two decisions in it`) and this one under the base-changed-instance
+section, with `## Imports` between them, so an author who follows the diff reaches the first two
+and not this one. **Whatever next extends the list must sweep the whole file rather than the hunks
+it edited.** (No line distance is quoted here, for the reason the list itself gives for carrying
+no line numbers.) Every row added since `#1408` postdates it and is untouched by it for that
+reason; *"the instance below does not serve them"* stays true of each, since every `IsElliptic`
+above is local and `ThreeTorsionSplitCertificate`'s `Fact (Nat.Prime 7)` is an
+`attribute [local instance]`.
 
 ## Characteristic side-conditions
 
@@ -284,6 +444,57 @@ hence `Φ₂` with `y2EqX3Add5X2Add4X`, but **not** `Ψ₂Sq` (`4X³ + 16X` agai
 here, because the two curves look interchangeable and are not. -/
 def y2EqX3Add4X (R : Type*) [CommRing R] : Affine R := ⟨0, 0, 0, 4, 0⟩
 
+/-- `y² + xy = x³ + c`, the tuple `⟨1, 0, 0, 0, c⟩` over an arbitrary commutative ring — the
+**ordinary** family in characteristic `2`, one curve for each `c`.
+
+⚠️⚠️ **This is the first and only `a₁ ≠ 0` curve in this module, and `a₁ ≠ 0` is the whole point of
+it.** At `a₁ = a₃ = 0` the linear form `a₁x + a₃` vanishes and with it `ψ₂`, so every one of the
+five curves above degenerates in characteristic `2` in a way that makes it useless as a
+characteristic-`2` certificate; `a₁ = 1` is what a characteristic-`2` fixture needs.
+
+⚠️ **The family and not only `c = 1`**, because the parameter carries real content: over a field of
+characteristic `2` this curve's candidate `x` is `a₃ / a₁ = 0` and the cubic's value there is
+`a₆ = c`, so `⟨1, 0, 0, 0, c⟩` has `#E[2] = 2` exactly when `c` is a square — one curve per element
+of `F`, each detecting exactly one square root. That is the converse half of
+`EllipticCurves.Torsion.TwoTorsionCharTwo`'s family reading.
+
+⚠️ **No `IsElliptic` instance accompanies it and that is not an omission** — see the module
+docstring; `isElliptic_y2AddXYEqX3AddC` below is the hypothesis-taking form, and `c ≠ 0` is not a
+side condition but the whole condition, `Δ` being `c` itself where `2 = 0`. -/
+def y2AddXYEqX3AddC (R : Type*) [CommRing R] (c : R) : Affine R := ⟨1, 0, 0, 0, c⟩
+
+/-- **`Δ = −c − 432c²` on `y2AddXYEqX3AddC`, over every commutative ring and with no hypotheses.**
+
+`b₂ = a₁² = 1`, `b₄ = 0`, `b₆ = 4c` and `b₈ = a₁²a₆ = c`, so
+`Δ = −b₂²b₈ − 8b₄³ − 27b₆² + 9b₂b₄b₆ = −c − 432c²`. -/
+theorem Δ_y2AddXYEqX3AddC {R : Type*} [CommRing R] (c : R) :
+    (y2AddXYEqX3AddC R c).Δ = -c - 432 * c ^ 2 := by
+  simp only [y2AddXYEqX3AddC, WeierstrassCurve.Δ, WeierstrassCurve.b₂, WeierstrassCurve.b₄,
+    WeierstrassCurve.b₆, WeierstrassCurve.b₈]
+  ring
+
+/-- **`Δ = c` where `2 = 0`**, over every commutative ring: `−c − 432c² − c = (−c − 216c²) · 2`.
+
+⚠️ **At `c = 1` this is `−433 = 1 − 217 · 2`**, which is the number every characteristic-`2`
+certificate on `⟨1, 0, 0, 0, 1⟩` in this tree is stated with. -/
+theorem Δ_y2AddXYEqX3AddC_of_two_eq_zero {R : Type*} [CommRing R] (h2 : (2 : R) = 0) (c : R) :
+    (y2AddXYEqX3AddC R c).Δ = c := by
+  rw [Δ_y2AddXYEqX3AddC]
+  linear_combination (-c - 216 * c ^ 2) * h2
+
+/-- **`y2AddXYEqX3AddC F c` is elliptic in characteristic `2` exactly when `c ≠ 0`.**
+
+⚠️ **`c ≠ 0` is not a side condition, it is the whole condition**: `Δ = c` where `2 = 0`, so this
+family is singular at exactly one value of the parameter and elliptic at every other.
+
+⚠️ This is a `theorem` and not an `instance` because `(2 : F) = 0` and `c ≠ 0` are hypotheses no
+instance can carry — the module docstring's second bullet says so in terms. Use it with `haveI`. -/
+theorem isElliptic_y2AddXYEqX3AddC {F : Type*} [Field F] (h2 : (2 : F) = 0) {c : F} (hc : c ≠ 0) :
+    (y2AddXYEqX3AddC F c).IsElliptic := by
+  rw [WeierstrassCurve.isElliptic_iff, isUnit_iff_ne_zero,
+    Δ_y2AddXYEqX3AddC_of_two_eq_zero h2 c]
+  exact hc
+
 section CharZero
 
 variable (F : Type*) [Field F] [CharZero F]
@@ -327,7 +538,7 @@ end CharZero
 /-- **The base change `W⁄F` of an elliptic curve is elliptic.**
 
 ⚠️ **This is the only declaration in this module stated for an arbitrary curve**: it mentions
-none of the five fixtures above and serves any `[W.IsElliptic]` over any base change. It lives
+none of this module's curves and serves any `[W.IsElliptic]` over any base change. It lives
 here because of this module's leaf property rather than in spite of it — see below.
 
 `WeierstrassCurve.baseChange` is a plain `def`, so `[(W⁄F).IsElliptic]` is **not** found from

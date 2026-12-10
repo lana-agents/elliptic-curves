@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 The Elliptic Curves formalisation contributors. All rights reserved.
+Copyright (c) 2026 LANA Project. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: The Elliptic Curves formalisation contributors
+Authors: LANA Project
 -/
 import EllipticCurves.Fixtures
 import EllipticCurves.FunctionField.WeilPairingDeterminantCharacter
@@ -24,9 +24,10 @@ two is a statement for a `FunctionField/` file, not for this one"* — and this 
 direction is deliberate and was re-verified rather than assumed: **no module under `TateModule/`
 imports anything under `FunctionField/`**, and `MatrixRepMod` is **not** in
 `WeilPairingDeterminantCharacter`'s import closure either (measured in Python over the project's
-own `import` lines, both directions; the closures are 39 and 168 modules and neither contains the
-other).  So this file imports both, and it is a **leaf**: nothing under `TateModule/` may import
-it.
+own `import` lines, both directions; at `542e721` the closures are **40** and **171** modules and
+neither contains the other — they were 39 and 168 at `d0ae34e`, which wrote this sentence, and only
+the **incomparability** is invariant).  So this file imports both, and it is a **leaf**: nothing
+under `TateModule/` may import it.
 
 ```
 det ∘ ρ_{E,3} = χ_3   as monoid homomorphisms  Gal(F/S) →* (ZMod 3)ˣ.
@@ -94,7 +95,11 @@ Every public declaration of this file is listed here, and all are in namespace
   representation, the basis or the determinant that is missing at `n = 12`; all three exist and
   `EllipticCurves.TateModule.MatrixRepMod` commits certificates for them there.
 * **Not the `ℓ`-adic statement.**  `galoisDetTwo = χ_2` over `ℤ_[2]` needs the pairing on `E[2 ^ k]`
-  at every level and is untouched, as `WeilPairingDeterminantCharacter` already records.
+  at every level, and is `galoisDetTwo_eq_galoisCyclotomicChar`
+  (`EllipticCurves.FunctionField.TateDeterminantCyclotomic`).  ⚠️ **This bullet used to end**
+  *"and is untouched, as `WeilPairingDeterminantCharacter` already records"*; the retirement is
+  recorded once, at `galoisDet` in `EllipticCurves.TateModule.PrimaryDeterminant`.  It is still not
+  what this file states.
 * **`#951` is not subsumed and is not touched.**
   `EllipticCurves.FunctionField.WeilPairingDeterminant` states `a * d − b * c ≡ χ_3(σ)` with the
   four entries carried as integers in hypotheses relative to a chosen pairing-generating pair.

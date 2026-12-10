@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 The Elliptic Curves formalisation contributors. All rights reserved.
+Copyright (c) 2026 LANA Project. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: The Elliptic Curves formalisation contributors
+Authors: LANA Project
 -/
 import EllipticCurves.Fixtures
 import EllipticCurves.FunctionField.MulByNFibre
@@ -154,8 +154,58 @@ because all thirteen asserted one proposition about one record and one reading o
 falsifies them together, and it retires **here** because this is where the tree says what `#962` is
 (`### Retired claims`' *"a claim about a subject that lives elsewhere retires at the subject"*).
 What replaced it names the gate without the citation and leaves the citation at the two numerals —
-in eight of the thirteen in these words, *"`hprin` is the standing gate at every index; `#962` is
-that gate at `n = 2` and `n = 3`"*, and in the other five in their own block's sentence shape.
+⚠️ **at `1f3c95c`**, in eight of the thirteen in these words, *"`hprin` is the standing gate at
+every index; `#962` is that gate at `n = 2` and `n = 3`"*, and in the other five in their own
+block's sentence shape.  ⚠️ **The eight are the blocks that ASSERT the wording and this file is on
+the five side**: a mechanical match of those words returns nine files, the ninth being this one,
+which prints them while counting them (`#1972`).
+
+⚠️ **Retired a second time, once and here: the `n = 2` half of that replacement is itself FALSE as
+of `#2029`.**  `exists_nsmul_divisor_eq_divisor_mulByTwoEndo_general`
+(`EllipticCurves.FunctionField.PullbackPrincipalityTwoGeneral`) discharges `hprin` at `n = 2` over
+an arbitrary field with `(2 : F) ≠ 0`, for a nonsingular `F`-rational `2`-torsion point, with
+neither
+`[IsAlgClosed F]` nor `exists_gS_two_of_card`'s `hcard` and `hP` — so *"`#962` is that gate at
+`n = 2` and `n = 3`"* is false rather than short, and the citation reads `n = 3` wherever it stood.
+⚠️ **`n = 3` was untouched by that discharge**, and no row of the family is deleted by the
+narrowing.
+
+⚠️ **Retired a THIRD time, once and here: the `n = 3` half is FALSE as of `#2216`.**  That
+replacement read *"`#962` is that gate at `n = 3`"* — in **13** blocks in 13 files, and a further
+one in its own words (`EllipticCurves.FunctionField.WeilPairingAlternatingTwo`, the *"one site of
+the fourteen"* the second narrowing already singled out) — and its companion read *"`n = 3` is
+untouched by that discharge"* in **12** blocks in 12 files, this one among them.  ⚠️ **The
+*"untouched by it"* variant was a POPULATION of `3` and not a thirteenth site**: under the literal
+recogniser `` `n = 3` is untouched by it `` over tracked `.lean` and `.md`, `bebec3f` returns
+`WeilPairingAlternatingAssemblyN.lean`, `README.md` and
+`EllipticCurves.FunctionField.PullbackPrincipalityTwo`, and `88a5e00` returns the first — now a
+marked quotation — and the third.  ⚠️ **The third one SURVIVES `#2216`, and it is considered rather
+than missed**: its *"it"* is `#2029`'s discharge, which genuinely does not reach `n = 3`, and its
+gloss *"`PullbackPrincipalityThree` is still closure-only"* is the one clause of the second
+retirement that this paragraph says survives — so it is the single site at which *"untouched"*
+remains **true**, and that is why it is named and left standing.  ⚠️ **At this commit's own head the
+population is back to `3`, and the new member is THIS BLOCK**: the recogniser is quoted above,
+inside this file, by the same marked-quotation device this paragraph credits
+`WeilPairingAlternatingAssemblyN` with.  **The live reading at the head is `3` — `2` marked
+quotations and `1` live claim, the surviving `PullbackPrincipalityTwo` one** — and a census run
+here that stops at `88a5e00` will read the head's `3` as a regression rather than as this
+paragraph's own text.
+⚠️ **`exists_nsmul_divisor_eq_divisor_mulByThreeEndo_general`
+(`EllipticCurves.FunctionField.PullbackPrincipalityThreeGeneral`) discharges `hprin` at `n = 3` over
+an arbitrary field with `(2 : F) ≠ 0` and `(3 : F) ≠ 0`**, for a nonsingular `F`-rational
+`3`-torsion point, with neither `[IsAlgClosed F]` nor `exists_gS_three_of_card`'s `hcard` and `hP` —
+so both wordings are false rather than short, and `#962` is discharged at **both** of its indices.
+⚠️ **It retires ONCE and here for the same reason the first two did** (`### Retired claims`' *"a
+claim about a subject that lives elsewhere retires at the subject"*): all of them assert one
+proposition about one record, and one reading of that record falsifies them together.
+⚠️ **`EllipticCurves.FunctionField.PullbackPrincipalityThree` is still closure-only** — that clause
+of the second retirement survives, and it is the only clause of it that does; the union of the two
+wordings plus the looser openness readings is **19** files, every one of which `#2216` repaired.
+⚠️ **The two counts above are counts of the WORDINGS and not of the commit.**
+⚠️ **No count of how many rows a commit narrowed is published
+here or anywhere below** — that is a self-figure the next landing falsifies (`#1972`); the seed and
+the population live on the tracker, at `#2190`, and ⚠️ **the seed no longer separates an assertion
+from a quotation**, because every narrowed block now quotes the wording it replaced.
 ⚠️ **`#962`'s stated reason for that scope is falsified by this file and its scope has not moved.**
 The record gives the two numerals *"because those are the only `n` at which the `F̄` statement
 exists"*, and `exists_gS_n_of_isAlgClosed` below is that statement at every `n` with `(2 : F) ≠ 0`
