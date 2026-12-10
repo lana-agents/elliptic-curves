@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 The Elliptic Curves formalisation contributors. All rights reserved.
+Copyright (c) 2026 LANA Project. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: The Elliptic Curves formalisation contributors
+Authors: LANA Project
 -/
 import EllipticCurves.Fixtures
 import EllipticCurves.FunctionField.WeilPairingProductRelationMu
@@ -72,7 +72,7 @@ that an instance is present.
 setting; the transfer lemma carries neither `[IsAlgClosed F]` nor any torsion hypothesis.  `R`'s
 torsion is **derived** from `hadd` inside `#845`, never assumed here.
 
-Out of scope: `hprin` over a **general** field, open at both `n`, which is what confines these to
+Out of scope: `hprin` over a **general** field, open at `n = 3`, which is what confines these to
 `F̄`; general `n` (⚠️ no longer `#251`, which is closed — see below); divisor-slot bilinearity,
 whose envelope needs `g_R` and the correction factor as data (`#861`); non-degeneracy; any change to
 `#724`'s, `#723`'s, `#845`'s or `#855`'s proofs.
@@ -134,7 +134,11 @@ exhibit `S ≠ T`.  That limitation is inherited from `#845`/`#855` and is not a
 Corrected in place, not retired — the number was wrong when it was typed.
 `WeilPairingRootIndependence`'s creation commit reads
 `… does not depend on which n-th root is chosen (#724) (#296)`, and that module is one of this
-file's two imports.  `#719` is the `n = 3` alternating assembly, in `WeilPairingAlternatingThree`,
+file's three imports — ⚠️ **two when this sentence was written at `dd08255`**, the third being
+`EllipticCurves.Fixtures`, which is a leaf and carries no `EllipticCurves` module at all.  A count
+of a file's own imports is falsified by the file gaining a leaf, and a leaf is exactly the import
+such a count forgets (`README.md` `### Import-closure membership`).
+`#719` is the `n = 3` alternating assembly, in `WeilPairingAlternatingThree`,
 which this file does **not** import — the import graph is what settles the fourth site: there the
 number appears in a bare list of four issues in the Scope section above, with no module beside it
 to check against.

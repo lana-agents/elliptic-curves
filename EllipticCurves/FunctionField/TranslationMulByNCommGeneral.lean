@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 The Elliptic Curves formalisation contributors. All rights reserved.
+Copyright (c) 2026 LANA Project. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: The Elliptic Curves formalisation contributors
+Authors: LANA Project
 -/
 import EllipticCurves.Fixtures
 import EllipticCurves.FunctionField.MulByNTranscendence
@@ -106,16 +106,25 @@ discharges it at `n = 4` over `ℚ`.
   `WeierstrassCurve.Affine.nsmul_surjective_of_two_ne_zero`
   (`EllipticCurves.Torsion.TwoTorsionOrder`) is surjectivity of `P ↦ n • P` at **every** `n ≠ 0`
   under `[IsAlgClosed F]`, `[W.IsElliptic]` and `(2 : F) ≠ 0`, and `nsmul_surjective_of_smooth`
-  (`EllipticCurves.Torsion.NsmulSmoothSurjective`) is the `3`-smooth form.  Neither goes near a
+  (`EllipticCurves.Torsion.NsmulSmoothSurjective`) is the `3`-smooth form — ⚠️ **which as of
+  `#2253` takes NO hypothesis on `2`, so at `3`-smooth `n` the smooth route is strictly the
+  weaker-hypothesis one.**  Neither goes near a
   place, and ⚠️ **they are not the same route**: the general one comes off
   `hasXCoordFormula_of_two_ne_zero` through `nsmul_surjective_of_root`
   (`EllipticCurves.Torsion.NsmulOrder`), while the `3`-smooth one composes the merged low-index
   slices `hasXCoordFormula_two` and `hasXCoordFormula_three` through `exists_nsmul_two_eq`
   (`Torsion/DoublingSurjective`) and `exists_nsmul_three_eq` (`Torsion/TriplingSurjective`).  For
-  it the general route is not merely unused but unavailable — `Torsion.NsmulOrder` is not among
-  the **19** `EllipticCurves` modules in `NsmulSmoothSurjective`'s import closure, and that file
-  records the import claim itself.  Both are the torsion route and neither is the place theory of
-  `mulByNEndo`.
+  it the general route is not merely unused but unavailable — `Torsion.NsmulOrder` is not among the
+  `EllipticCurves` modules in `NsmulSmoothSurjective`'s import closure, and that file records the
+  import claim itself.  ⚠️ **The membership is what this bullet needs and it holds at every ref
+  named here; the cardinal that stood beside it does not.**  *"not among the **19**
+  `EllipticCurves` modules"* was exact at `44844ba2`, the commit that wrote it, and at `542e721`;
+  that closure is **20** modules at `73ee8eb1` not counting itself and **21** counting it.  ⚠️ The
+  single entering module is `EllipticCurves.Torsion.FourNeZero`, and it entered at `0e13ff0f`, a
+  consolidation that retired seven `private` copies of `(2 : F) ≠ 0 → (4 : F) ≠ 0` into one public
+  leaf — ⚠️⚠️ **a commit whose own diff names neither this file nor `NsmulSmoothSurjective`**, which
+  is the shape `README.md`'s `## Import-closure figures` now records.  Both are the torsion route
+  and neither is the place theory of `mulByNEndo`.
   ⚠️ **The reason the hypothesis stays is a different one**: the general form carries
   `[IsAlgClosed F]`, which `translateEndo_mulByNEndo_apply_of_baseField` does not bind, so
   discharging `hmul` from it would narrow that theorem to an algebraically closed base.  ⚠️ **And

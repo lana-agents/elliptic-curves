@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 The Elliptic Curves formalisation contributors. All rights reserved.
+Copyright (c) 2026 LANA Project. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: The Elliptic Curves formalisation contributors
+Authors: LANA Project
 -/
 import EllipticCurves.Fixtures
 import EllipticCurves.FunctionField.PullbackPrincipalityThree
@@ -144,7 +144,7 @@ Out of scope: **combining the two slots** into a pairing on `W.Point × W.Point`
 that as a separate design question and it stays one, since the divisor slot is a slot of
 `weilPairingElt`, which takes a *function* and not a point.  General `n`
 (⚠️ no longer `#251`, which is closed — see below); `hprin`
-over a general field, open at both `n`.  Nothing existing is renamed or reproved: this module is
+over a general field, open at `n = 3`.  Nothing existing is renamed or reproved: this module is
 purely additive.
 
 ⚠️ **That bullet read *"general `n` (`#404`'s `ωₙ`)"*, then *"general `n` (`#251`)"*, and both of

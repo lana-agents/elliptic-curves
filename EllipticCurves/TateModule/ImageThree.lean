@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 The Elliptic Curves formalisation contributors. All rights reserved.
+Copyright (c) 2026 LANA Project. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: The Elliptic Curves formalisation contributors
+Authors: LANA Project
 -/
 import EllipticCurves.Fixtures
 import EllipticCurves.TateModule.MatrixContinuityThree
@@ -33,8 +33,10 @@ need nothing at all.
 
 ⚠️ **Two hypotheses, not one.** Where the `ℓ = 2` file `EllipticCurves.TateModule.Image` carries
 only `h2`, the basis-free statements here carry both `h2` and `h3`, and the provenance is not
-symmetric: `nsmul_three_surjective` needs **only** `(2 : F) ≠ 0`, so the coherent system's *lifting*
-step is `h3`-free; `h3` enters exclusively through the counting theorem `card_torsion_three_pow`,
+symmetric: ⚠️ **`nsmul_three_surjective` needs NEITHER as of `#2253`**, this clause having read
+*"needs **only** `(2 : F) ≠ 0`"*, so the coherent system's *lifting* step is free of both and every
+`h2` on the statements here comes from the counting side; `h3` enters exclusively through the
+counting theorem `card_torsion_three_pow`,
 i.e. through `#E[3] = 9`. `EllipticCurves.TateModule.MatrixContinuityThree` documents that split
 and this file inherits it unchanged rather than re-deriving it.
 
@@ -108,7 +110,16 @@ offered instead is `Infinite (T₃E)`, by a route that never mentions images or 
   `isClosed_range_galoisDetThree` will look exactly like progress towards it. The `3`-adic identity
   needs the Weil pairing on `E[3^k]` for **every** `k`, i.e. the pairing at composite `n` **over the
   base field**, and there `hprin` is the standing gate at every index; `#962` is that gate at
-  `n = 2` and `n = 3`.  ⚠️ **That citation used to read *"`#962` is the standing gate at a general
+  `n = 3` (discharged as of `#2216`).
+  ⚠️ **That citation read *"`#962` is that gate at `n = 2` and `n = 3`"* until `#2029` discharged
+  `hprin` at `n = 2` over an arbitrary field with `(2 : F) ≠ 0`, and the narrowing is retired once,
+  in `EllipticCurves.FunctionField.PullbackPrincipalityN`'s `## Scope`** (`### Retired claims`); ⚠️
+  ⚠️ **That clause read *"`n = 3` is untouched by that discharge"* until `#2216`**, which
+  discharges `hprin` at `n = 3` over an arbitrary field with `(2 : F) ≠ 0` and `(3 : F) ≠ 0`
+  (`exists_nsmul_divisor_eq_divisor_mulByThreeEndo_general`,
+  `EllipticCurves.FunctionField.PullbackPrincipalityThreeGeneral`), so `#962` is now discharged at
+  **both** of its indices and the third narrowing is retired in the same one place as the first two.
+  ⚠️ **That citation used to read *"`#962` is the standing gate at a general
   index"*, which over-reaches the record; it is retired once, in
   `EllipticCurves.FunctionField.PullbackPrincipalityN`'s `## Scope`** (`### Retired claims`,
   `#1888`). ⚠️ **This sentence used to ground that on the development having the pairing at two

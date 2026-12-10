@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 The Elliptic Curves formalisation contributors. All rights reserved.
+Copyright (c) 2026 LANA Project. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: The Elliptic Curves formalisation contributors
+Authors: LANA Project
 -/
 import EllipticCurves.Fixtures
 import EllipticCurves.TateModule.DeterminantModSmooth
@@ -31,10 +31,21 @@ first of those on a curve that exists.
 
 ⚠️ **`#1549` left the placement open and it is the only real cost on this front, so it is measured
 rather than argued.**  `EllipticCurves.Torsion.StructureGeneral` is not in
-`DeterminantModSmooth`'s import closure and pulling it in there costs **+34 modules** (37 → 71),
-nearly doubling that file, and **+34** again in `EllipticCurves.TateModule.MatrixRepMod` (40 → 74),
-which imports it.  As a leaf the same edge costs **0** to every existing file and the general forms
-are still available to every future consumer by one import.
+`DeterminantModSmooth`'s import closure and pulling it in there costs **+34 modules**, nearly
+doubling that file, and **+34** again in `EllipticCurves.TateModule.MatrixRepMod`, which imports it.
+As a leaf the same edge costs **0** to every existing file and the general forms are still available
+to every future consumer by one import.
+
+⚠️⚠️ **The `+34` is what that argument uses and it is INVARIANT; the endpoint pairs that stood in
+the two clauses above are not.**  *"(37 → 71)"* and *"(40 → 74)"* were exact at `542e721`, each
+closure not counting the module itself.  At `73ee8eb1` the same walk reads **38 → 72** and
+**41 → 75** — ⚠️ **both ends of both pairs `+1`, and the delta still `+34`** — the single entering
+module being `EllipticCurves.Torsion.FourNeZero`, which entered at `0e13ff0f`, a consolidation that
+retired seven `private` copies of `(2 : F) ≠ 0 → (4 : F) ≠ 0` into one public leaf.  ⚠️⚠️ **That
+commit's own diff names neither this file nor either measured module**, which is why no gate
+reported it: a consolidation adds one module to the closure of every consumer at once, the shape
+`README.md`'s `## Import-closure figures` now records.  ⚠️ `StructureGeneral` is still absent from
+`DeterminantModSmooth`'s closure at both refs, so the placement reading does not move.
 
 This is the shape `EllipticCurves.TateModule.OpenKernelGeneral`,
 `EllipticCurves.TateModule.FreeGeneral` and `EllipticCurves.TateModule.MatrixRepGeneral` already
@@ -52,7 +63,12 @@ use for exactly this situation, and the `_of_natCast_ne_zero` suffix is theirs.
   the containment rather than asserting it.
 * **`det ρ_{E,n} = χ_n`.**  Unchanged from `DeterminantModSmooth`: this file widens the indices at
   which the left-hand side is well defined and says nothing about the identification, which needs
-  the Weil pairing.
+  the Weil pairing.  ⚠️ **That identification now exists at this file's own reach and this bullet is
+  NOT retired**: `EllipticCurves.FunctionField.WeilPairingDeterminantN` (`#2281`) proves it in
+  coordinates at every `n` with `(2 : F) ≠ 0` and `((n : ℤ) : F) ≠ 0` over an algebraically closed
+  `F`.  The bullet is a claim about **this file**, which stays true of it — nothing below mentions
+  the Weil pairing — so it takes this pointer in place, and composing the two halves is a statement
+  for a `FunctionField/` file and not for this one.
 * **The trace and the characteristic polynomial mod `n`.**  Still no consumer, at any `n`.
 
 ## Main statements

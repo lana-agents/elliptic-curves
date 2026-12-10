@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 The Elliptic Curves formalisation contributors. All rights reserved.
+Copyright (c) 2026 LANA Project. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: The Elliptic Curves formalisation contributors
+Authors: LANA Project
 -/
 import EllipticCurves.Torsion.NsmulOrder
 import EllipticCurves.Torsion.NsmulYCoord
@@ -121,9 +121,28 @@ statement, and three facts about the fixture point `(0, 1)`).
 
 ## Import position, measured rather than guessed
 
+⚠️ **The convention, because the `32` and the `33` below are one apart and are NOT the same
+reading** — `README.md` `## Import-closure figures` says it *"belongs beside the figure and must not
+be assumed"*.  ⚠️ **The reading HERE is a stated local EXCEPTION and not a second default**:
+`README.md` `## Import-closure figures` rules that a closure count excludes the module it is named
+for in **both** of the figure's shapes, and this file departs from that in one of them — a count
+named for *another* module is, in this file, that module **and** everything it reaches, while a
+count of what *this* file costs **excludes this file**, which is the page's own reading.  **Measured
+at `e4345ae`**, over `EllipticCurves.` only, with the root aggregator `EllipticCurves` dropped, on
+two instruments that agree on every cell: the elaborator's `(← Lean.getEnv).header.moduleNames`,
+read from a probe module that *imports* the module being measured — ⚠️ **the placement is part of
+that instrument and is what fixes its convention: read from an importer the answer carries the
+measured module, read from inside that module it does not** — and a transitive walk of the
+`^(public |private |meta )*import (\S+)` lines, which needs no build.  Control, as that section
+publishes it: `EllipticCurves.TateModule.MatrixRepMod` is **40** excluding itself and **41**
+including it.  ⚠️ `EllipticCurves.Torsion.NsmulYCoord` reads its figures the same way.
+
 `EllipticCurves.Torsion.NsmulYCoord` has a transitive closure of 32 modules in this library.  This
-file adds exactly **one**, `EllipticCurves.Torsion.NsmulOrder` (33 in total): every module
-`NsmulOrder` needs was already in `NsmulYCoord`'s closure.
+file adds exactly **one** beyond it, `EllipticCurves.Torsion.NsmulOrder`, for **33** excluding this
+file and **34** counting it: every module `NsmulOrder` needs was already in `NsmulYCoord`'s closure.
+⚠️ **Counting both files the added set is the pair
+`{EllipticCurves.Torsion.NsmulOrder, EllipticCurves.Torsion.NsmulYPeriodic}`**, printed rather than
+summarised: an enumerated added set reproduces across instruments where a bare delta does not.
 
 ## References
 
