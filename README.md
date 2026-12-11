@@ -1426,18 +1426,29 @@ ref        total   with   at which   in char. zero   transcendence alone   BARE
 ea5022d     279     181      20             5                3              70
 3f7d03c     279     181      20             5                3              70
 08096d3     279     181      20             5                3              70   (round 2's base)
-ee48553     279     181      20             5                3              70   (this round's base)
-this head   282     182      35             5                3              57
+ee48553     279     181      20             5                3              70   (the reading's base)
+24b8bd5     282     182      35             5                3              57   (the 17 repairs, pre-merge)
+e70086a     355     240      20             5                3              87   (main at dd5ffa7's merge)
+8e47d99     355     240      20             5                3              87   (main, this head's base)
+this head   358     241      35             5                3              74   (8e47d99 + the repairs)
 ```
 
-⚠️ **The population is unmoved across the three landings of 2026-09-20 that follow the `ea5022d`
-row** — `3f7d03c` (`#2084`), `08096d3` (`#2104`) and `ee48553` (`#2092`) — which is why the base
-row is dated to the last of them and the reading below, taken at `ea5022d`, needed no re-run: this
-seed is `.lean`-only, so every occurrence of the phrase on this page — including the ones this
-paragraph writes — is outside the population. ⚠️ **Three is not that day's landing count, and the
-row is keyed to a sha and not to a position in the day**: `git log --since` / `--until` over
-2026-09-20 returns **six**, and the three named here are the ones that follow the ref this reading
-was taken at.
+⚠️ **The population was unmoved across the three landings of 2026-09-20 that follow the `ea5022d`
+row** — `3f7d03c` (`#2084`), `08096d3` (`#2104`) and `ee48553` (`#2092`) — so the reading below,
+taken at `ea5022d`, needed no re-run **to `ee48553`**: this seed is `.lean`-only, so every
+occurrence of the phrase on this page — including the ones this paragraph writes — is outside the
+population. ⚠️ **Three is not that day's landing count, and the row is keyed to a sha and not to a
+position in the day**: `git log --since` / `--until` over 2026-09-20 returns **six**, and the three
+named here are the ones that follow the ref this reading was taken at.
+⚠️ **It did not stay unmoved, and the first merge of `main` into this branch said it had.** That
+merge (`dd5ffa7`, of `e70086a`) kept a row reading *"this head 282 … 57"*, measured at the
+pre-merge tip `24b8bd5`; at `dd5ffa7` the seed returns **358 / 241 / 35 / 5 / 3 / 74**. The rows
+above are re-run at every sha they name, and the last one at the head that carries this sentence.
+**`main` gained 87 − 70 = 17 bare rows after `ee48553`**, as **18 added and 1 dropped**: the one
+dropped is `NsmulSurjective`'s *"in every characteristic and at every `n` as well"*, reworded on
+`main` to *"… at every `n` as well"* — the same row, so it is read again below with the new ones.
+⚠️ **A row keyed *this head* is a claim about whatever head carries it, and a merge moves it
+without touching this page** — which is why the pre-merge row now carries its sha.
 
 ⚠️ **The second column's recogniser as `#2009` printed it returns 19 and not 20**: one occurrence
 in `MulByNInertia` is followed by *"at which `[n]∗F(W)` is separably closed below"*, so the
@@ -1517,6 +1528,38 @@ requires and which this round does not make: `MulByNInertia` 2, `TranslationMulB
 `WeilPairingDivisorSlotBilinearHprinN` 5, `WeilPairingGaloisRootN` 2 and
 `WeilPairingTranslationSlotHprin` 1. Three of them are rows the retired *"those four are durable"*
 clause named above.
+
+**The 18 rows `main` brought after `ee48553`, read at this head** (line numbers at this head):
+
+* **1 is a quotation**: `WeilPairingTranslationSlotNondegenerateN`:116, quoting `MulByNGalois`'
+  retired *"the count is `card_torsion_eq_sq` at every `n` …"*.
+* **5 are qualified by a shape the seed does not know** — the qualifier is there, behind a comma,
+  a `**` or *"under"*: `NDivisionField`:149, :151, :153 (*"at every `n`, with `(2 : F) ≠ 0` and
+  `(n : F) ≠ 0`"*, each over a declaration binding exactly `h2` and `hn`),
+  `StructureFromCount`:141 (*"at every `n`, over any field with …"*, over
+  `nonempty_torsion_addEquiv_of_card`, whose `hcard` the bullet states as its premise) and
+  `WeilPairingTranslationSlotNondegenerateN`:99 (*"**at every `n`** under `(2 : F) ≠ 0` and
+  `(n : F) ≠ 0`"*, over `card_torsion_eq_sq`).
+* **1 is not a reach clause**: `NDivisionField`:50, *"it is `3` at every `n`"* — a count of
+  field extensions, not a declaration's reach.
+* **7 are true** — the declaration binds no explicit condition on the index:
+  `PullbackPrincipalityNGeneral`:284 and :373 (`mem_torsion_baseChange_of_nsmul_eq_zero`),
+  `NthPartSeparable`:161 and `TriplingSeparable`:322 (`fibreEquivTorsion`),
+  `TorsionCountCharFree`:135 (`mem_preΨ_union_Ψ₂Sq_of_mem_torsion'`),
+  `EvenTorsionCountSplits`:519 (`mem_preΨ_union_Ψ₂Sq_of_mem_torsion`, which binds `h2` and
+  nothing on `n`) and the reworded `NsmulSurjective`:28 (`exists_nsmul_some_of_hasXCoordFormula_of_root`).
+* **2 are convicted and NOT repaired by this round**: the headline of `separable_preΨ_mul_Ψ₂Sq`
+  (`NDivisionField`:433, *"is separable at every `n`"*, over `h2` and `hn`), short; and
+  `NDivisionField`:292, *"LANDED at every `n` … from `Ψ₂Sq(x₀) ≠ 0` alone"*, a citation of
+  `separable_Φ_sub_C_mul_ΨSq_of_eval_Ψ₂Sq_ne_zero`, which binds `h2` and `hn` as well — ⚠️ **the
+  *"alone"* makes that one over-reaching and so FALSE, not partial**.
+* **2 join the residue**, on the same per-file question as the 12:
+  `WeilPairingProductRelationHprinNMu`:116 (*"the statement is at every `n`"*, an anaphor whose
+  referent binds `hnc` or the non-constancy) and `TorsionCountCharFree`:63 (*"stated at every `n`
+  and not only at odd `n`"*, a parity contrast over `card_torsion_le_sq'`, which binds `hn`).
+
+⚠️ **So the residue at this head is 14 rows, and 2 convicted rows stand unrepaired**; the bare
+**74** is the 56 rows of `24b8bd5`'s 57 that `main` left untouched plus these 18.
 
 ⚠️ **The population is NOT monotone under repair, and this round is the proof.** Repairing 17 rows
 took the bare column from **70** to **57** and not to **53**: each retirement record *quotes* the
