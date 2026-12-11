@@ -16,9 +16,9 @@ else in the step is free of `(2 : F) ≠ 0`.  It also proved `hY` **doubled**
 `F`.  `#2340`'s round 3 then ruled that that row's route (a) is impossible at the *definition*
 `WeierstrassCurve.Affine.divY`, and named what a route (b) owes.
 
-⚠️⚠️ **That ruling is PR #931's `EllipticCurves.Torsion.OddCharTwoLadderObstruction`, which is
-approved but had NOT landed at this file's base — it is cited here as a pull request and not as a
-module of the tree, and nothing below imports it or depends on it.**
+That ruling is stated in the tree by `EllipticCurves.Torsion.NsmulLadderOmega`:
+`divY_eq_zero_of_two_eq_zero`, with the halved ladder refuted at `n = 1`
+(`not_nsmulEqDiv_one_of_two_eq_zero`) and at `n = 2` (`not_nsmulEqDiv_two_curveCharTwoOne`).
 
 **This file pays the first rung of that route: it moves the residue out of the field and into the
 polynomial ring, where the `2` is cancellable.**  The cleared numerator of `hY` is a single
@@ -398,9 +398,9 @@ index `n ≥ 1` whose ladder has no zero — conditional on the divisibility.
 `nsmul_eq_some_Φ_div_ΨSq` gives only the `x`-coordinate and binds `h2`; this names both coordinates
 and binds none, the `y`-coordinate being
 `EllipticCurves.Torsion.OmegaIntegral`'s unhalved `ωNumₙ` rather than `divY`.  ⚠️ **In
-characteristic `2` the landed form is not merely unproved but false**, which PR #931's
-`not_nsmul_one_eq_div_of_two_eq_zero` proves at `n = 1` (⚠️ a pull request and not yet a module of
-this tree), so this is a different statement and not a weakening of one. -/
+characteristic `2` the landed form is not merely unproved but false**, which
+`NsmulLadderOmega`'s `not_nsmulEqDiv_one_of_two_eq_zero` proves at `n = 1`, so this is a different
+statement and not a weakening of one. -/
 theorem nsmul_eq_some_divX_divYω_of_dvd (hns : W.Nonsingular x y)
     (hdvd : ∀ k : ℤ, W.polynomial ∣ W.stepNum k) {n : ℕ} (hn : 1 ≤ n)
     (hψ : ∀ k : ℤ, 1 ≤ k → k ≤ (n : ℤ) → (W.ψ k).evalEval x y ≠ 0) :

@@ -93,8 +93,9 @@ bullet below say it is **not** a restatement.  Every *"is"* is scoped to those h
   mechanism, and it is why the two predicates are **not ordered** in either direction at a point
   where the two data differ.
 
-The `Nonvacuity` section is one curve and one point, reusing `DoublingOmega`'s witness rather than
-building another: `curveCharTwoOne`, the curve `y² + xy = x³ + 1` over `ZMod 2`, at `(1, 0)`.
+The `Nonvacuity` section is one curve, reusing `DoublingOmega`'s witness rather than building
+another: `curveCharTwoOne`, the curve `y² + xy = x³ + 1` over `ZMod 2`, at `(1, 0)`, and at `(1, 1)`
+for the `n = 1` refutation.
 ⚠️ **Every declaration in it takes no hypotheses at all.**
 
 * `divY_two_curveCharTwoOne`, `divYω_two_curveCharTwoOne` — the halved datum is `0` there and the
@@ -118,6 +119,10 @@ building another: `curveCharTwoOne`, the curve `y² + xy = x³ + 1` over `ZMod 2
   and point**, `divY 1 0 1` and `y` both being `0`.  So the halved predicate is not globally
   unavailable in characteristic `2`: *"every rung of the halved ladder is unavailable"* is a claim
   about the THEOREMS, each of which binds `(2 : F) ≠ 0`, and must never be read of the predicate.
+* `nonsingular_one_one_curveCharTwoOne`, `not_nsmulEqDiv_one_curveCharTwoOne` — and at the point
+  `(1, 1)`, whose `y` is nonzero, `NsmulEqDiv` is FALSE at `n = 1`.  This is the certificate for
+  `not_nsmulEqDiv_one_of_two_eq_zero` (no `n = 1` rung at `2 = 0` at any point with `y ≠ 0`), so the
+  halved ladder fails at its base case, not only from `n = 2` on.
 
 ## What is *not* here
 
@@ -312,12 +317,26 @@ theorem NsmulEqDiv.divY_eq_divYω {hns : W.Nonsingular x y} {n : ℤ} (h : Nsmul
   obtain ⟨hω', hpω⟩ := hω
   exact ((Point.some.injEq ..).mp (hp.symm.trans hpω)).2
 
+/-- **At `2 = 0` the halved predicate fails at `n = 1` at every point with `y ≠ 0`.**  `1 • P` is
+`P`, whose `y`-coordinate is `y`, while `divY x y 1 = 0` by `divY_eq_zero_of_two_eq_zero`.
+
+⚠️ So `NsmulLadder`'s base case `nsmulEqDiv_one` needs its `(2 : F) ≠ 0`, just as
+`not_nsmulEqDiv_two_curveCharTwoOne` shows the `n = 2` rung does.  The only points where the
+halved `n = 1` rung survives in characteristic `2` are those with `y = 0`, as in
+`nsmulEqDiv_one_curveCharTwoOne`.  Compare `nsmulEqDivω_one`, which holds with no hypothesis. -/
+theorem not_nsmulEqDiv_one_of_two_eq_zero (h2 : (2 : F) = 0) (hns : W.Nonsingular x y)
+    (hy : y ≠ 0) : ¬ NsmulEqDiv hns 1 := by
+  rintro ⟨h', hp⟩
+  rw [one_zsmul, Point.some.injEq, divY_eq_zero_of_two_eq_zero h2] at hp
+  exact hy hp.2
+
 section Nonvacuity
 
 /-! ### ⚠️ Non-vacuity: `NsmulEqDivω` holds at a point where `NsmulEqDiv` is FALSE
 
-One curve and one point, both reused from `EllipticCurves.Torsion.DoublingOmega` rather than built
-again: `curveCharTwoOne`, the curve `y² + xy = x³ + 1` over `ZMod 2`, at its point `(1, 0)`.  The
+One curve, reused from `EllipticCurves.Torsion.DoublingOmega` rather than built again:
+`curveCharTwoOne`, the curve `y² + xy = x³ + 1` over `ZMod 2`, at its point `(1, 0)`, and at
+`(1, 1)` for the `n = 1` refutation.  The
 curve exists there because a characteristic-`2` witness needs a point not fixed by negation, which
 in characteristic `2` asks for `a₁x + a₃ ≠ 0`. -/
 
@@ -410,6 +429,24 @@ theorem not_forall_nsmulEqDivω_imp_nsmulEqDiv_curveCharTwoOne :
     ¬ ∀ n : ℤ, NsmulEqDivω nonsingular_curveCharTwoOne n →
       NsmulEqDiv nonsingular_curveCharTwoOne n :=
   fun h => not_nsmulEqDiv_two_curveCharTwoOne (h 2 nsmulEqDivω_two_curveCharTwoOne)
+
+/-- `(1, 1)` is a nonsingular point of `curveCharTwoOne` with nonzero `y`: over `ZMod 2`,
+`1 + 1·1·1 = 0 = 1 + 1`, and `∂/∂Y = 2·1 + 1·1 + 0 = 1 ≠ 0`. -/
+theorem nonsingular_one_one_curveCharTwoOne : curveCharTwoOne.Nonsingular 1 1 := by
+  refine (nonsingular_iff' 1 1).mpr ⟨?_, Or.inr ?_⟩
+  · rw [equation_iff']
+    simp only [curveCharTwoOne]
+    decide
+  · simp only [curveCharTwoOne]
+    decide
+
+/-- ⚠️ **`NsmulEqDiv` is FALSE at `n = 1` on `curveCharTwoOne` at `(1, 1)`**, the
+`not_nsmulEqDiv_one_of_two_eq_zero` instance that shows that theorem is not vacuous.  Contrast
+`nsmulEqDiv_one_curveCharTwoOne` at `(1, 0)`, where the halved `n = 1` rung holds because
+`y = 0`. -/
+theorem not_nsmulEqDiv_one_curveCharTwoOne :
+    ¬ NsmulEqDiv nonsingular_one_one_curveCharTwoOne 1 :=
+  not_nsmulEqDiv_one_of_two_eq_zero (by decide) _ (by decide)
 
 end Nonvacuity
 
