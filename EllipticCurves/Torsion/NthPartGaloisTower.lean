@@ -199,8 +199,9 @@ the same copy and gives exactly this reason.
   and `n = 3`"* and `PullbackPrincipalityThreeGeneral`'s *"`n = 3` only"* are both falsified by
   `PullbackPrincipalityNTower`; ⚠️ **retiring them is `#2296`'s own acceptance item and is
   deliberately left there** rather than widened into this unit.
-* **Nothing is re-proved and no landed file is edited.**  The only change outside these two new
-  modules is the two `import` lines `EllipticCurves.lean` needs.
+* **Nothing is re-proved.**  The only changes outside these two new modules are the two `import`
+  lines `EllipticCurves.lean` needs and one docstring paragraph of `NDivisionField` correcting a
+  mis-attributed heartbeat note.
 
 ## Non-vacuity
 

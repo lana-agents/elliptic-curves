@@ -56,8 +56,8 @@ about this half of its part (a) and about nothing else**: the construction that 
 `n` is the **`n`-th-part** floor — the general-`n` analogue of `halvingX` / `triplingX` — which this
 file does not build and which `## What is *not* here` keeps where it belongs.
 
-⚠️ **And the heartbeat cost the five-layer tower records does not appear here.**  ⚠️ That cost
-is **not** `TriplingGaloisTower`'s, which carries no `set_option` at all: the
+⚠️ **And the heartbeat cost recorded for the five-layer `n = 3` tower does not appear here.**
+⚠️ That cost is **not** `TriplingGaloisTower`'s, which carries no `set_option` at all: the
 `set_option maxHeartbeats 400000` and the *"depth, not a loop"* diagnosis that goes with it —
 unfolding the `abbrev` chain inside unification — belong to `PullbackPrincipalityThreeGeneral`,
 which states them correctly and attaches them to a rejected control run that inlines the tower
