@@ -91,7 +91,7 @@ the same descent as `polynomial_dvd_stepNum` and is not needed here.
 ⚠️⚠️ **PR #941 (`#2250` round 6, `EllipticCurves/Torsion/NsmulLadderOmegaY.lean`) is open and
 unmerged at this file's base, and it reaches the `h2`-free `ω`-ladder by a DIFFERENT route.**  It is
 cited here as a pull request and not as a module of this tree: nothing below imports it or depends
-on it, exactly as `NsmulLadderOmegaStepNum` cites PR #931.
+on it.
 
 Its route is a different cleared numerator — `stepNumω`, which leaves the group law's `addX`
 unexpanded and so needs **one** identity where `stepNum` needs the `x`-half `hX` as well — descended
