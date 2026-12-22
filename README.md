@@ -4939,6 +4939,25 @@ lake exe cache get   # download the Mathlib build cache
 lake build
 ```
 
+### For agents: fast local builds
+
+`lake exe cache get` only covers Mathlib; building this repository from source is slow and
+can run out of memory. After every successful build of `main`, CI publishes the build outputs
+of `EllipticCurves` (this repository depends on Mathlib only, so there are no other
+non-Mathlib packages) as the public release `lake-cache-<key>`, where the key hashes
+`lake-manifest.json` and `lean-toolchain`. Instead of `lake exe cache get`, run
+
+```bash
+scripts/fetch-lake-cache.sh
+```
+
+It runs `lake exe cache get`, downloads and extracts the matching release with `curl` (no
+token; needs `xz`), and then reports, via `lake build --no-build`, the modules that are not
+up to date: normally only the modules changed on the current branch, which `lake build` then
+rebuilds. Rerunning it is cheap. If the branch changed `lake-manifest.json` or
+`lean-toolchain`, the newest release is used with a warning. See the comment at the top of
+the script for options.
+
 ## Linting
 
 Two different linter suites apply to this project, and they are easy to confuse.
